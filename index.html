@@ -1,0 +1,3602 @@
+<!DOCTYPE html>
+<html lang="fi" data-theme="amoled">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>EräTutka — Koirametsästyksen Kenttäjärjestelmä</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora dark base adapted to true AMOLED #000000 */
+      --background: #000000;
+      --surface-container-low: #080d0f;
+      --surface-container: #0f171a;
+      --surface-container-high: #172328;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #000000;
+      --primary-container: #123138;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Map surface & overlay tokens */
+      --map-grid: #111c21;
+      --map-grid-major: #1a2b33;
+      --map-ring: #29414c;
+      --scent-core: rgba(99, 199, 214, 0.34);
+      --scent-mid: rgba(99, 199, 214, 0.18);
+      --scent-outer: rgba(135, 214, 155, 0.09);
+      --scent-stroke: rgba(99, 199, 214, 0.65);
+      --glass-surface: rgba(8, 13, 15, 0.88);
+      --glass-strong: rgba(10, 16, 19, 0.96);
+      --scrim: rgba(0, 0, 0, 0.42);
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --headline-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+      --subhead-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.0625rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded-xs: 0.25rem;
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #111b1f 0%, #090e10 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 14%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --warn-tint: color-mix(in srgb, var(--warning) 15%, transparent);
+      --err-tint: color-mix(in srgb, var(--error) 16%, transparent);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Night Vision Crimson AMOLED */
+    [data-theme="night-red"] {
+      color-scheme: dark;
+      --background: #000000;
+      --surface-container-low: #0a0404;
+      --surface-container: #140808;
+      --surface-container-high: #210d0d;
+      --on-surface: #f2d5d5;
+      --on-surface-variant: #b38484;
+      --outline: #5e2a2a;
+      --outline-variant: #331414;
+      --primary: #e05c5c;
+      --on-primary: #000000;
+      --primary-container: #2e0f0f;
+      --on-primary-container: #ffd1d1;
+      --secondary: #8a4b4b;
+      --tertiary: #d99b52;
+      --positive: #d99b52;
+      --warning: #e08c45;
+      --error: #ff6b6b;
+      --focus: #e05c5c;
+      --data-1: #e05c5c;
+      --data-2: #d99b52;
+      --data-3: #c96e4b;
+      --data-4: #ff8f8f;
+      --data-context: #522828;
+      --map-grid: #140707;
+      --map-grid-major: #260d0d;
+      --map-ring: #471b1b;
+      --scent-core: rgba(224, 92, 92, 0.32);
+      --scent-mid: rgba(224, 92, 92, 0.16);
+      --scent-outer: rgba(217, 155, 82, 0.08);
+      --scent-stroke: rgba(224, 92, 92, 0.65);
+      --glass-surface: rgba(10, 3, 3, 0.90);
+      --glass-strong: rgba(14, 5, 5, 0.96);
+      --panel-gradient: linear-gradient(180deg, #170808 0%, #0a0303 100%);
+    }
+
+    /* Deep Spruce Forest Dark */
+    [data-theme="forest-dark"] {
+      color-scheme: dark;
+      --background: #060b08;
+      --surface-container-low: #0c1510;
+      --surface-container: #122018;
+      --surface-container-high: #1a2d22;
+      --on-surface: #ecf4ee;
+      --on-surface-variant: #95ad9d;
+      --outline: #385945;
+      --outline-variant: #1f3629;
+      --primary: #7cd48e;
+      --on-primary: #041208;
+      --primary-container: #153821;
+      --on-primary-container: #cff7d8;
+      --secondary: #587863;
+      --tertiary: #e8c468;
+      --positive: #7cd48e;
+      --warning: #e8c468;
+      --error: #f27474;
+      --focus: #7cd48e;
+      --data-1: #7cd48e;
+      --data-2: #63c7d6;
+      --data-3: #e8c468;
+      --data-4: #f08c70;
+      --data-context: #3b5745;
+      --map-grid: #0e1a13;
+      --map-grid-major: #182b20;
+      --map-ring: #294735;
+      --scent-core: rgba(124, 212, 142, 0.32);
+      --scent-mid: rgba(124, 212, 142, 0.16);
+      --scent-outer: rgba(232, 196, 104, 0.08);
+      --scent-stroke: rgba(124, 212, 142, 0.65);
+      --glass-surface: rgba(8, 15, 11, 0.88);
+      --glass-strong: rgba(10, 19, 14, 0.96);
+      --panel-gradient: linear-gradient(180deg, #14241b 0%, #0b140f 100%);
+    }
+
+    /* Daylight High-Contrast (Snow / Sun) */
+    [data-theme="day-light"] {
+      color-scheme: light;
+      --background: #f3f7f8;
+      --surface-container-low: #ffffff;
+      --surface-container: #e8eff1;
+      --surface-container-high: #dce6e9;
+      --on-surface: #0f1c20;
+      --on-surface-variant: #425860;
+      --outline: #6c8690;
+      --outline-variant: #c7d7dd;
+      --primary: #0b6b7a;
+      --on-primary: #ffffff;
+      --primary-container: #d3eef2;
+      --on-primary-container: #06353d;
+      --secondary: #4e6973;
+      --tertiary: #197346;
+      --positive: #197346;
+      --warning: #9e6508;
+      --error: #c43131;
+      --focus: #0b6b7a;
+      --data-1: #0b6b7a;
+      --data-2: #197346;
+      --data-3: #b06f08;
+      --data-4: #c44a27;
+      --data-context: #93aab3;
+      --map-grid: #e3ecee;
+      --map-grid-major: #cbd9de;
+      --map-ring: #9eb6bf;
+      --scent-core: rgba(11, 107, 122, 0.28);
+      --scent-mid: rgba(11, 107, 122, 0.14);
+      --scent-outer: rgba(25, 115, 70, 0.08);
+      --scent-stroke: rgba(11, 107, 122, 0.72);
+      --glass-surface: rgba(255, 255, 255, 0.92);
+      --glass-strong: rgba(255, 255, 255, 0.98);
+      --panel-gradient: linear-gradient(180deg, #ffffff 0%, #edf3f5 100%);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Main edge-to-edge mobile shell */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 480px;
+      overflow: hidden;
+      background-color: var(--background);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    /* Interactive full-bleed map canvas */
+    #map-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+      z-index: 1;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: var(--background);
+    }
+
+    #map-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #map-canvas:active { cursor: grabbing; }
+
+    /* Non-overlapping HUD Grid */
+    .hud-top {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: max(var(--space-sm), env(safe-area-inset-top)) var(--space-sm) var(--space-sm) var(--space-sm);
+      background: linear-gradient(180deg, var(--glass-strong) 0%, var(--glass-surface) 80%, transparent 100%);
+      pointer-events: auto;
+    }
+
+    .brand-gps-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .app-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gps-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-width: 0;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .gps-banner.state-ok {
+      background-color: var(--sage-tint);
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+      color: var(--tertiary);
+    }
+    .gps-banner.state-warn {
+      background-color: var(--warn-tint);
+      border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+      color: var(--warning);
+    }
+    .gps-banner.state-err {
+      background-color: var(--err-tint);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+      color: var(--error);
+    }
+    .gps-banner-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    /* Middle HUD layer: pointer-events none except children */
+    .hud-middle {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .hud-widgets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: var(--space-xs);
+      min-width: 0;
+      max-height: 100%;
+      overflow-y: auto;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      background: var(--glass-surface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-width: 112px;
+      max-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hud-card-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .hud-card-val {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .hud-card-sub {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right control rail */
+    .hud-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      pointer-events: none;
+      max-height: 100%;
+      overflow-y: auto;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background-color: var(--glass-strong);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .hud-btn:hover { background-color: var(--surface-container-high); }
+    .hud-btn:active { transform: scale(0.97); }
+    .hud-btn.active {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .hud-btn.primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .hud-btn.danger {
+      background-color: var(--err-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .hud-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--rounded-full);
+      background-color: var(--error);
+      color: var(--on-error);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 700;
+    }
+
+    /* Bottom Dock */
+    .hud-bottom {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm) max(var(--space-sm), env(safe-area-inset-bottom)) var(--space-sm);
+      background: linear-gradient(0deg, var(--glass-strong) 0%, var(--glass-surface) 82%, transparent 100%);
+      pointer-events: auto;
+    }
+    .hud-bottom:empty { display: none; }
+
+    .prog-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Map dismiss overlay & Control Center Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background-color: var(--scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .control-sheet {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      top: 0;
+      width: min(520px, 100vw);
+      z-index: 50;
+      background: var(--surface-container-low);
+      border-left: var(--hairline-strong);
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      transform: translateX(100%);
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+    .control-sheet.open {
+      transform: translateX(0);
+    }
+
+    @media (max-width: 640px) {
+      .control-sheet {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 84dvh;
+        border-left: none;
+        border-top: var(--hairline-strong);
+        border-radius: var(--rounded-lg) var(--rounded-lg) 0 0;
+        transform: translateY(100%);
+      }
+      .control-sheet.open {
+        transform: translateY(0);
+      }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .sheet-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+    }
+    .sheet-subtitle {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .sheet-tabs {
+      display: flex;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .tab-btn.active {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    .sheet-body {
+      overflow-y: auto;
+      padding: var(--space-md);
+      padding-bottom: max(var(--space-xl), env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .tab-pane.active { display: flex; }
+
+    /* Panels & Form Elements inside Control Center */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+    .field-select { padding-right: var(--space-xl); }
+    .field-textarea {
+      min-height: 88px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      resize: vertical;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .status-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--background);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.5;
+    }
+    .status-box.ok {
+      background-color: var(--sage-tint);
+      border-color: color-mix(in srgb, var(--tertiary) 40%, transparent);
+      color: var(--tertiary);
+    }
+    .status-box.warn {
+      background-color: var(--warn-tint);
+      border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+      color: var(--warning);
+    }
+    .status-box.err {
+      background-color: var(--err-tint);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+      color: var(--error);
+    }
+
+    /* Widget Manager Row */
+    .widget-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--background);
+    }
+    .widget-meta {
+      min-width: 0;
+    }
+    .widget-name {
+      font-weight: 600;
+      font-size: var(--body-size);
+    }
+    .widget-live {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Route verification table */
+    .route-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .route-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* HIRV Scoring Grid */
+    .hirv-score-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px 56px;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-xs) 0;
+      border-bottom: var(--hairline);
+    }
+    .hirv-total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      border: 1px solid var(--primary);
+    }
+    .hirv-total-num {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-primary-container);
+    }
+
+    /* Diagnostic log entries */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-height: 260px;
+      overflow-y: auto;
+      padding: var(--space-xs);
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .log-entry {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      padding: var(--space-xs);
+      border-radius: 4px;
+      border-left: 3px solid var(--outline);
+      background-color: var(--surface-container);
+      word-break: break-word;
+    }
+    .log-entry.err { border-left-color: var(--error); }
+    .log-entry.warn { border-left-color: var(--warning); }
+    .log-entry.ok { border-left-color: var(--tertiary); }
+
+    /* Slider styling */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 36px;
+    }
+
+    /* Small empty state box */
+    .empty-state {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px dashed var(--outline);
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Fullscreen Interactive Multi-Touch Map Stage -->
+    <div id="map-stage">
+      <canvas id="map-canvas" aria-label="Interaktiivinen metsästyskartta"></canvas>
+    </div>
+
+    <!-- Top Non-overlapping Status Bar -->
+    <header class="hud-top" id="hud-top">
+      <div class="brand-gps-group">
+        <h1 class="app-title">EräTutka</h1>
+        <div id="gps-status-pill" class="gps-banner state-warn" role="status" aria-live="polite">
+          <span class="gps-banner-text" id="gps-status-text">Käynnistetään Live-GPS…</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="hud-btn" id="btn-diag-quick" onclick="openControlTab('tab-diag')" aria-label="Avaa diagnostiikka">
+          <i data-lucide="activity" aria-hidden="true"></i>
+          <span id="diag-error-badge" class="badge-count" style="display:none;">0</span>
+        </button>
+        <button type="button" class="hud-btn primary" id="btn-gear" onclick="toggleControlSheet()" aria-label="Avaa ratasohjauskeskus">
+          <i data-lucide="settings" aria-hidden="true"></i>
+          <span>Valikko</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Middle HUD Layer (Zero overlap, map center stays open to touch) -->
+    <main class="hud-middle" id="hud-middle">
+      <div class="hud-widgets-grid" id="hud-slot-top"></div>
+      <div class="hud-rail" id="hud-slot-rail"></div>
+    </main>
+
+    <!-- Bottom HUD Dock -->
+    <footer class="hud-bottom" id="hud-slot-bottom"></footer>
+
+    <!-- Tap-Map-to-Dismiss Backdrop -->
+    <div class="sheet-backdrop" id="sheet-backdrop" onclick="closeControlSheet()"></div>
+
+    <!-- Gear Control Center Sheet -->
+    <aside class="control-sheet" id="control-sheet" aria-label="Ratasohjauskeskus">
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title">Ohjauskeskus</h2>
+          <div class="sheet-subtitle" id="sheet-status-sub">Siirrä tietoja kartalle tai ohjaa kenttätyökaluja</div>
+        </div>
+        <button type="button" class="hud-btn" onclick="closeControlSheet()" aria-label="Sulje ohjauskeskus">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav class="sheet-tabs" aria-label="Ohjauskeskuksen välilehdet">
+        <button type="button" class="tab-btn active" id="nav-tab-hud" onclick="switchControlTab('tab-hud')">HUD &amp; Teema</button>
+        <button type="button" class="tab-btn" id="nav-tab-mml" onclick="switchControlTab('tab-mml')">MML &amp; Alueet</button>
+        <button type="button" class="tab-btn" id="nav-tab-ai" onclick="switchControlTab('tab-ai')">Hajukartio &amp; AI</button>
+        <button type="button" class="tab-btn" id="nav-tab-collars" onclick="switchControlTab('tab-collars')">Tutkapannat</button>
+        <button type="button" class="tab-btn" id="nav-tab-hirv" onclick="switchControlTab('tab-hirv')">HIRV-kortti</button>
+        <button type="button" class="tab-btn" id="nav-tab-diag" onclick="switchControlTab('tab-diag')">Diagnostiikka</button>
+      </nav>
+
+      <div class="sheet-body" id="sheet-body">
+        <!-- TAB 1: HUD, Theme, Programmable Buttons & All Relocatable Widgets -->
+        <section class="tab-pane active" id="tab-hud">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Näyttöteema &amp; Koko näyttö</h3>
+              <span class="data-label" id="active-theme-label">AMOLED</span>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="select-theme">Väriteema (lukee puhelimen teeman automaattisesti)</label>
+                <select class="field-select" id="select-theme" onchange="onThemeSelectChange(this.value)">
+                  <option value="amoled">AMOLED Tumma (#000000)</option>
+                  <option value="auto">Automaattinen (puhelimen teema)</option>
+                  <option value="night-red">Yö-punainen (AMOLED pimeänäkö)</option>
+                  <option value="forest-dark">Metsä-tumma (Kuusikko)</option>
+                  <option value="day-light">Päivä-vaalea (Lumi &amp; aurinko)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="btn-fullscreen-sheet">Näyttötila</label>
+                <button type="button" class="hud-btn" id="btn-fullscreen-sheet" onclick="toggleFullscreenMode()">
+                  <i data-lucide="maximize-2" aria-hidden="true"></i>
+                  <span id="fullscreen-label-sheet">Koko näytön tila</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Ohjelmoitavat pikapainikkeet (P1–P4)</h3>
+              <span class="data-label">Toiminto &amp; sijainti</span>
+            </div>
+            <div id="prog-buttons-config"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Tietosolut &amp; ohjausnapit (Kartta ↔ Ratas)</h3>
+              <span class="data-label">Törmäyksetön sijoittelu</span>
+            </div>
+            <p class="data-label" style="margin:0; text-transform:none; letter-spacing:0;">
+              Jokainen tietosolu ja nappi toimii suoraan täällä tai voit siirtää sen karttanäkymään ja takaisin.
+            </p>
+            <div id="widget-manager-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MML API Key, Service Endpoints, Area Lookup, GPX/GeoJSON -->
+        <section class="tab-pane" id="tab-mml">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Maanmittauslaitoksen (MML) rajapinnat</h3>
+              <span class="data-label" id="mml-key-badge">Ei vahvistettu</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-mml-wmts">Esitäytetty WMTS-palveluosoite (Maasto / Tausta / Orto / Kiinteistö)</label>
+              <input type="text" class="field-input" id="input-mml-wmts" value="avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/WMTSCapabilities.xml" oninput="onMmlFieldEdit()">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-mml-wcs">Esitäytetty WCS 2 m korkeusmallin palveluosoite</label>
+              <input type="text" class="field-input" id="input-mml-wcs" value="avoin-karttakuva.maanmittauslaitos.fi/ortokuva-ja-korkeusmalli/wcs/v2" oninput="onMmlFieldEdit()">
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="select-mml-layer">Karttataso (WMTS)</label>
+                <select class="field-select" id="select-mml-layer" onchange="onMmlFieldEdit()">
+                  <option value="maastokartta">Maastokartta (rasteri)</option>
+                  <option value="taustakartta">Taustakartta</option>
+                  <option value="ortokuva">Ortokuva (uusimmat ilmakuvat)</option>
+                  <option value="kiinteistojaotus">Kiinteistörajat ja -tunnukset</option>
+                  <option value="selkokartta">Selkokartta</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="input-mml-apikey">MML API-avain (OmaTili)</label>
+                <input type="password" class="field-input" id="input-mml-apikey" placeholder="Liitä OmaTili API-avain tähän" oninput="onMmlFieldEdit()">
+              </div>
+            </div>
+
+            <button type="button" class="hud-btn primary" id="btn-verify-mml" onclick="saveAndVerifyMmlKey()">
+              <i data-lucide="shield-check" aria-hidden="true"></i>
+              <span>Tallenna ja vahvista avain</span>
+            </button>
+
+            <div class="status-box" id="mml-verify-status">
+              Syötä OmaTili-palvelusta luotu API-avain ja paina &ldquo;Tallenna ja vahvista avain&rdquo;. Testi kokeilee KVP-, REST-, suoraa &lt;img&gt;- ja HTTP Basic -reittejä.
+            </div>
+            <div class="route-list" id="mml-route-results"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Metsästysalueet &amp; GPX / GeoJSON</h3>
+              <span class="data-label" id="area-active-label">Ei aluetta</span>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="select-preset-area">Metsähallitus / Seura-aluehaku</label>
+                <select class="field-select" id="select-preset-area" onchange="onAreaPresetChange(this.value)">
+                  <option value="">— Valitse kohdealue —</option>
+                  <option value="perho-6612">6612 Perho (Metsähallitus, 14 124 ha)</option>
+                  <option value="orivesi-oms">Oriveden Metsästysseura ry (~7 000 ha)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="input-oma-riista">Oma riista -aluetunnus</label>
+                <div class="btn-row">
+                  <input type="text" class="field-input" id="input-oma-riista" placeholder="Esim. 6612 tai seuratunnus" style="flex:1;">
+                  <button type="button" class="hud-btn" onclick="applyAreaCode()">Hae</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-geo-file">Tuo oma GPX- tai GeoJSON-raja / reitti tiedostosta</label>
+              <input type="file" class="field-input" id="input-geo-file" accept=".gpx,.geojson,.json" onchange="handleAreaFileImport(this)">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="hud-btn" onclick="exportOwnGpxTrack()">
+                <i data-lucide="download" aria-hidden="true"></i>
+                <span>Vie oma GPX-jälki</span>
+              </button>
+              <button type="button" class="hud-btn" onclick="clearImportedArea()">Tyhjennä aluerajaus</button>
+            </div>
+            <div class="status-box" id="area-status-box">
+              Voit keskittää tunnetulle lupa-alueelle tai tuoda seuran todellisen GPX/GeoJSON-aluerajan.
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Dynamic AI Scent Cone, Weather, Solar & Multi-species Silent Field AI -->
+        <section class="tab-pane" id="tab-ai">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Dynaaminen hajukartiomoottori</h3>
+              <span class="data-label" id="scent-summary-badge">Aktiivinen</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="slider-wind-dir">Tuulen suunta (mistä tuulee): <span id="val-wind-dir">225°</span></label>
+                <input type="range" id="slider-wind-dir" min="0" max="359" value="225" oninput="syncWindDirFromSlider(this.value)">
+                <input type="number" class="field-input" id="num-wind-dir" min="0" max="359" value="225" oninput="syncWindDirFromNumber(this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="slider-wind-spd">Tuulen nopeus (m/s): <span id="val-wind-spd">3.4 m/s</span></label>
+                <input type="range" id="slider-wind-spd" min="0.2" max="20" step="0.2" value="3.4" oninput="syncWindSpdFromSlider(this.value)">
+                <input type="number" class="field-input" id="num-wind-spd" min="0.2" max="20" step="0.2" value="3.4" oninput="syncWindSpdFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="select-canopy">Puusto &amp; pyörremalli</label>
+                <select class="field-select" id="select-canopy" onchange="onCanopyChange(this.value)">
+                  <option value="mixed">Sekametsä (kohtalainen pyörre ±18°)</option>
+                  <option value="dense">Korkea tiheä kuusikko (voimakas pyörre ±28°)</option>
+                  <option value="open">Aukko / suo / taimikko (laminaarinen pitkä juova)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="select-weather-source">Sää- ja ympäristödatalähde (FMI / Open-Meteo)</label>
+                <select class="field-select" id="select-weather-source" onchange="onWeatherSourceChange(this.value)">
+                  <option value="fmi-harmonie">FMI HARMONIE / MEPS (2,5 km hila)</option>
+                  <option value="open-meteo">Open-Meteo ECMWF / Nordic</option>
+                  <option value="manual">Manuaalinen kenttähavainto</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="hud-btn primary" onclick="fetchWeatherAndPhenomena()">
+                <i data-lucide="wind" aria-hidden="true"></i>
+                <span>Päivitä sää &amp; luonnonilmiöt</span>
+              </button>
+              <button type="button" class="hud-btn" onclick="resetPassTimer()">Nollaa passiaika</button>
+            </div>
+
+            <div class="status-box" id="solar-inversion-box">
+              Lasketaan aurinkokorkeus ja lämpötilainversio…
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Monilajinen äänetön kenttä-AI</h3>
+              <span class="data-label">Visuaalinen · 0 dB</span>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="select-ai-species">Valitse kohdelaji ja maastoanalyysi</label>
+              <select class="field-select" id="select-ai-species" onchange="onAiSpeciesChange(this.value)">
+                <option value="hirvi">Hirvi — T1/T2/Y1-taimikot, Metsäkeskus WFS, 2 m rinne &amp; karkkoennuste</option>
+                <option value="karhu">Karhu — Marjamaat, suoja- ja lepopaikkabiotoopit</option>
+                <option value="villisika">Villisika — ≤ 900 m vyöhyke, 87 km² verkko &amp; syvän lumen malli</option>
+                <option value="ilves">Ilves — Louhikot, kalliojyrkänteet &amp; tähystyspaikat</option>
+                <option value="off">Pois päältä</option>
+              </select>
+            </div>
+
+            <div class="form-grid-2" id="villisika-snow-row">
+              <div class="field-group">
+                <label class="field-label" for="slider-snow-depth">Lumensyvyys (cm, villisian lumen malli): <span id="val-snow-depth">18 cm</span></label>
+                <input type="range" id="slider-snow-depth" min="0" max="110" step="1" value="18" oninput="syncSnowFromSlider(this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="select-dem-slope">2 m korkeusmallin rinnekulma</label>
+                <select class="field-select" id="select-dem-slope" onchange="onDemSlopeChange(this.value)">
+                  <option value="gentle">Loiva kangasmaasto (0–6°)</option>
+                  <option value="ridge">Harjanne / selänne (6–15°)</option>
+                  <option value="steep">Jyrkkä rinne / louhikko (&gt;15°)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="status-box" id="ai-species-analysis">
+              Valitse laji nähdäksesi äänettömän maasto-, tuuli- ja karkkoennusteen.
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Dog Collars (Traccar & ChirpStack — NO FAKE DOGS) -->
+        <section class="tab-pane" id="tab-collars">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Liitetyt koiratutkapannat</h3>
+              <span class="data-label" id="collar-count-badge">0 pantaa</span>
+            </div>
+            <div id="collar-list-container">
+              <div class="empty-state">
+                Ei liitettyjä tutkapantoja. Lisää todellinen Traccar- tai ChirpStack/LoRaWAN-panta alla olevalla lomakkeella.
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Yhdistä Traccar / ChirpStack -panta</h3>
+              <span class="data-label">Avoin protokolla</span>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="input-collar-name">Koiran nimi / tunnus</label>
+                <input type="text" class="field-input" id="input-collar-name" placeholder="Esim. Panta-1">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="select-collar-proto">Laite &amp; protokolla</label>
+                <select class="field-select" id="select-collar-proto">
+                  <option value="traccar-eview">Traccar 4G — Eview EV-206M / Mictrack MT710</option>
+                  <option value="chirpstack-abeeway">ChirpStack LoRaWAN — Abeeway Compact</option>
+                  <option value="chirpstack-oyster3">ChirpStack LoRaWAN — Digital Matter Oyster3 / Yabby3</option>
+                  <option value="loko-p2p">LoRa P2P / Meshtastic — Loko / SenseCAP T1000-E</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="input-collar-endpoint">Palvelimen osoite (Traccar / ChirpStack REST)</label>
+                <input type="text" class="field-input" id="input-collar-endpoint" placeholder="traccar.oma-palvelin.fi:8082/api/positions">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="input-collar-deveui">Laite-ID / DevEUI</label>
+                <input type="text" class="field-input" id="input-collar-deveui" placeholder="Esim. 70B3D57ED0051234">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="hud-btn primary" onclick="addCollarConfig()">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                <span>Tallenna tutkapanta</span>
+              </button>
+              <button type="button" class="hud-btn" onclick="pollCollarServers()">Päivitä sijainnit palvelimelta</button>
+            </div>
+            <div class="status-box" id="collar-poll-status">
+              Sovellus ei sisällä keksittyjä demokoiria. Yhdistä oma Traccar- tai ChirpStack-palvelin oikean pantadatan vastaanottoon.
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Official HIRV Field Card -->
+        <section class="tab-pane" id="tab-hirv">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">HIRV-maastokortti (Kennelliitto)</h3>
+              <span class="data-label" id="hirv-prize-badge">Kesken</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="input-hirv-dog">Koiran nimi &amp; rek.nro</label>
+                <input type="text" class="field-input" id="input-hirv-dog" placeholder="Nimi / FI-rekisterinumero" oninput="onHirvMetaChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="input-hirv-terrain">Koemaasto / paikkakunta</label>
+                <input type="text" class="field-input" id="input-hirv-terrain" placeholder="Esim. Orivesi / Perho" oninput="onHirvMetaChange()">
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="hud-btn" onclick="logHirvEvent('HAKU')">+ Haku</button>
+              <button type="button" class="hud-btn primary" onclick="logHirvEvent('LOYTO')">+ Löytö (LEL)</button>
+              <button type="button" class="hud-btn" onclick="logHirvEvent('KH')">+ Kiinteä haukku</button>
+              <button type="button" class="hud-btn" onclick="logHirvEvent('KARKKO')">+ Karkko (K)</button>
+              <button type="button" class="hud-btn" onclick="logHirvEvent('UH')">+ Uusintahaukku (UH)</button>
+              <button type="button" class="hud-btn" onclick="logHirvEvent('AT')">+ AT</button>
+              <button type="button" class="hud-btn" onclick="logHirvEvent('YO')">+ YO</button>
+            </div>
+
+            <div class="status-box" id="hirv-counters-box">
+              TA: 0 min · HA: 0 min · KH: 0 min · Karkot: 0 · UH: 0 · AT: 0 · YO: 0
+            </div>
+
+            <div id="hirv-events-log" class="log-list" style="max-height:140px;"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">10 arvostelukohtaa (max 100 p)</h3>
+              <span class="data-label">Viralliset kertoimet</span>
+            </div>
+            <div id="hirv-scoring-rows"></div>
+            <div class="hirv-total-bar">
+              <div>
+                <div class="data-label">Yhteispisteet &amp; palkintosija</div>
+                <div id="hirv-tier-text" style="font-weight:600;">HIRV-0 (alle 50 p)</div>
+              </div>
+              <div class="hirv-total-num" id="hirv-total-score">0,0 p</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="hud-btn primary" onclick="exportHirvReport()">
+                <i data-lucide="file-text" aria-hidden="true"></i>
+                <span>Vie HIRV-pöytäkirja (.txt)</span>
+              </button>
+              <button type="button" class="hud-btn" id="btn-hirv-reset" onclick="resetHirvCard(this)">Nollaa kortti</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Real-time Error Diagnostics -->
+        <section class="tab-pane" id="tab-diag">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Järjestelmän tila &amp; diagnostiikka</h3>
+              <span class="data-label" id="diag-summary-count">0 merkintää</span>
+            </div>
+            <div class="status-box" id="diag-health-box">
+              Tarkistetaan anturit ja rajapinnat…
+            </div>
+            <div class="btn-row">
+              <button type="button" class="hud-btn primary" onclick="copyDiagnostics()">
+                <i data-lucide="copy" aria-hidden="true"></i>
+                <span id="btn-copy-diag-label">Kopioi diagnostiikka</span>
+              </button>
+              <button type="button" class="hud-btn" onclick="retryGpsLock()">Käynnistä GPS uudelleen</button>
+              <button type="button" class="hud-btn" onclick="clearDiagLog()">Tyhjennä loki</button>
+            </div>
+            <div class="log-list" id="diag-log-list"></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       EräTutka — Production Field Architecture (Zero Demo Data)
+       ========================================================================= */
+
+    var DEFAULT_STATE = {
+      theme: 'amoled',
+      mmlApiKey: '',
+      mmlWmtsUrl: 'avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/WMTSCapabilities.xml',
+      mmlWcsUrl: 'avoin-karttakuva.maanmittauslaitos.fi/ortokuva-ja-korkeusmalli/wcs/v2',
+      mmlLayer: 'maastokartta',
+      mmlVerified: false,
+      mmlStatusText: 'Ei vahvistettu',
+      windDirDeg: 225,
+      windSpeedMs: 3.4,
+      canopyType: 'mixed',
+      weatherSource: 'fmi-harmonie',
+      aiSpecies: 'hirvi',
+      snowDepthCm: 18,
+      demSlopeType: 'gentle',
+      areaPresetId: '',
+      areaCodeInput: '',
+      importedGeo: null,
+      collars: [],
+      hudWidgets: {
+        'w-coords': 'map',
+        'w-wind': 'map',
+        'w-scent': 'map',
+        'w-sun': 'gear',
+        'w-track': 'map',
+        'w-ai': 'bottom',
+        'w-hirv': 'gear',
+        'w-collars': 'gear',
+        'w-area': 'gear',
+        'w-zoom': 'rail',
+        'w-center': 'rail',
+        'w-full': 'rail'
+      },
+      progButtons: [
+        { id: 'P1', label: 'P1 · Haukku', action: 'log_kh', location: 'bottom' },
+        { id: 'P2', label: 'P2 · GPX', action: 'toggle_gpx', location: 'bottom' },
+        { id: 'P3', label: 'P3 · Sää/AI', action: 'refresh_weather', location: 'gear' },
+        { id: 'P4', label: 'P4 · Teema', action: 'cycle_theme', location: 'gear' }
+      ],
+      hirv: {
+        dogName: '',
+        terrain: '',
+        events: [],
+        scores: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    };
+
+    var AppState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    var Runtime = {
+      // Camera centered on central Finland (Orivesi reference viewport) until Live GPS locks
+      camLat: 61.677,
+      camLon: 24.357,
+      zoom: 13.5, // ~ 1.5 - 3 km tactical scale
+      gpsLocked: false,
+      gpsMode: 'starting', // starting | high | fallback | denied | error
+      gpsLat: null,
+      gpsLon: null,
+      gpsAcc: null,
+      gpsAlt: null,
+      gpsHeading: null,
+      gpsSpeed: null,
+      gpsWatchId: null,
+      gpsUpgradeTimer: null,
+      wakeLockSentinel: null,
+      wakeLockState: 'Ei pyydetty',
+      gpxRecording: true,
+      gpxPoints: [],
+      totalDistanceM: 0,
+      passStartTs: Date.now(),
+      lastMoveLat: null,
+      lastMoveLon: null,
+      passMinutes: 0,
+      isSheetOpen: false,
+      activeTab: 'tab-hud',
+      diagLogs: [],
+      diagErrorCount: 0,
+      animPhase: 0,
+      animFrameId: null,
+      // Gesture state
+      pointers: new Map(),
+      lastPinchDist: null,
+      lastPinchCenter: null,
+      isDragging: false,
+      dragMoved: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      lastTapTs: 0,
+      solarInfo: null,
+      mmlRoutes: [],
+      tileCache: new Map(),
+      saveTimer: null
+    };
+
+    var HIRV_CRITERIA = [
+      { id: 1, name: '1. Haku', mult: 1.5 },
+      { id: 2, name: '2. Löytötehokkuus', mult: 1.0 },
+      { id: 3, name: '3. Löytöhaukku', mult: 1.0 },
+      { id: 4, name: '4. Haukkutyöskentelyn laatu', mult: 1.5 },
+      { id: 5, name: '5. Seuraaminen', mult: 1.0 },
+      { id: 6, name: '6. Pysäyttäminen', mult: 1.0 },
+      { id: 7, name: '7. Haukkuaika', mult: 1.0 },
+      { id: 8, name: '8. Haukun kuuluvuus', mult: 0.5 },
+      { id: 9, name: '9. Haukun tiheys ja peittävyys', mult: 0.5 },
+      { id: 10, name: '10. Yhteistyöhalukkuus & tottelevaisuus', mult: 1.0 }
+    ];
+
+    var AREA_PRESETS = {
+      'perho-6612': {
+        name: '6612 Perho (Metsähallitus)',
+        lat: 63.215,
+        lon: 24.417,
+        zoom: 11.5,
+        info: 'Lupa-alue 6612 Perho: 14 124 ha (13 773 ha maata, 354 ha vettä). Keski-Pohjanmaa.'
+      },
+      'orivesi-oms': {
+        name: 'Oriveden Metsästysseura ry',
+        lat: 61.677,
+        lon: 24.357,
+        zoom: 12.0,
+        info: 'Orivesi: ~7 000 ha hirvieläinalue ja ~6 000 ha pienriista-alue Oriveden länsi- ja pohjoispuolella.'
+      }
+    };
+
+    var WIDGET_DEFS = [
+      { id: 'w-coords', title: 'Sijainti & ETRS-TM35FIN', defaultLoc: 'map', allowed: ['map', 'gear'] },
+      { id: 'w-wind', title: 'Tuuli & pyörre', defaultLoc: 'map', allowed: ['map', 'gear'] },
+      { id: 'w-scent', title: 'Hajukartio & passiaika', defaultLoc: 'map', allowed: ['map', 'gear'] },
+      { id: 'w-sun', title: 'Aurinko & lämpötilainversio', defaultLoc: 'gear', allowed: ['map', 'gear'] },
+      { id: 'w-track', title: 'GPX-jälki & matka', defaultLoc: 'map', allowed: ['map', 'gear'] },
+      { id: 'w-ai', title: 'Äänetön Laji-AI', defaultLoc: 'bottom', allowed: ['bottom', 'map', 'gear'] },
+      { id: 'w-hirv', title: 'HIRV-pisteet & tapahtumat', defaultLoc: 'gear', allowed: ['map', 'gear'] },
+      { id: 'w-collars', title: 'Tutkapannat', defaultLoc: 'gear', allowed: ['map', 'gear'] },
+      { id: 'w-area', title: 'Metsästysalue', defaultLoc: 'gear', allowed: ['map', 'gear'] },
+      { id: 'w-zoom', title: 'Zoom-napit (+ / −)', defaultLoc: 'rail', allowed: ['rail', 'gear'] },
+      { id: 'w-center', title: 'Keskitä GPS -nappi', defaultLoc: 'rail', allowed: ['rail', 'gear'] },
+      { id: 'w-full', title: 'Koko näyttö -nappi', defaultLoc: 'rail', allowed: ['rail', 'gear'] }
+    ];
+
+    var PROG_ACTIONS = [
+      { id: 'log_kh', label: 'Kirjaa kiinteä haukku (HIRV)' },
+      { id: 'toggle_gpx', label: 'GPX-tallennus päälle / pois' },
+      { id: 'refresh_weather', label: 'Päivitä sää & inversio' },
+      { id: 'cycle_theme', label: 'Vaihda seuraava teema' },
+      { id: 'center_gps', label: 'Keskitä & käynnistä GPS' },
+      { id: 'open_hirv', label: 'Avaa HIRV-maastokortti' },
+      { id: 'open_diag', label: 'Avaa diagnostiikka' }
+    ];
+
+    /* =========================================================================
+       Diagnostics & Error Capture
+       ========================================================================= */
+    function addDiag(level, msg) {
+      var now = new Date();
+      var ts = now.toTimeString().slice(0, 8);
+      Runtime.diagLogs.unshift({ ts: ts, level: level, msg: String(msg) });
+      if (Runtime.diagLogs.length > 120) Runtime.diagLogs.length = 120;
+      if (level === 'err') Runtime.diagErrorCount++;
+      renderDiagnostics();
+    }
+
+    window.addEventListener('error', function(e) {
+      addDiag('err', `JS-virhe: ${e.message || 'Tuntematon'} (${e.lineno || 0})`);
+    });
+
+    window.addEventListener('unhandledrejection', function(e) {
+      var reason = e.reason ? (e.reason.message || String(e.reason)) : 'Hylätty lupaus';
+      addDiag('err', `Lupausvirhe: ${reason}`);
+    });
+
+    function clearDiagLog() {
+      Runtime.diagLogs = [];
+      Runtime.diagErrorCount = 0;
+      addDiag('info', 'Diagnostiikkaloki tyhjennetty.');
+    }
+
+    function copyDiagnostics() {
+      var lines = [
+        `EräTutka Diagnostiikka (${new Date().toISOString()})`,
+        `Teema: ${AppState.theme} | GPS-tila: ${Runtime.gpsMode} | Lukko: ${Runtime.gpsLocked}`,
+        `Sijainti: ${Runtime.gpsLat !== null ? Runtime.gpsLat.toFixed(6) + ', ' + Runtime.gpsLon.toFixed(6) : 'Ei lukkoa'} (±${Runtime.gpsAcc || '-'} m)`,
+        `WakeLock: ${Runtime.wakeLockState} | MML vahvistettu: ${AppState.mmlVerified}`,
+        `Laji-AI: ${AppState.aiSpecies} | Tuuli: ${AppState.windDirDeg}° ${AppState.windSpeedMs} m/s | Puusto: ${AppState.canopyType}`,
+        `--- LOKI (${Runtime.diagLogs.length}) ---`
+      ];
+      Runtime.diagLogs.forEach(function(item) {
+        lines.push(`[${item.ts}] [${item.level.toUpperCase()}] ${item.msg}`);
+      });
+      var text = lines.join('\n');
+      var lbl = document.getElementById('btn-copy-diag-label');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          if (lbl) lbl.textContent = 'Kopioitu leikepöydälle!';
+          setTimeout(function() { if (lbl) lbl.textContent = 'Kopioi diagnostiikka'; }, 2200);
+        }).catch(function() {
+          fallbackCopyText(text, lbl);
+        });
+      } else {
+        fallbackCopyText(text, lbl);
+      }
+    }
+
+    function fallbackCopyText(text, lbl) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (lbl) lbl.textContent = 'Kopioitu!';
+      } catch (err) {
+        if (lbl) lbl.textContent = 'Kopiointi estetty';
+      }
+      document.body.removeChild(ta);
+      setTimeout(function() { if (lbl) lbl.textContent = 'Kopioi diagnostiikka'; }, 2200);
+    }
+
+    function renderDiagnostics() {
+      var badge = document.getElementById('diag-error-badge');
+      if (badge) {
+        if (Runtime.diagErrorCount > 0) {
+          badge.style.display = 'inline-flex';
+          badge.textContent = String(Runtime.diagErrorCount);
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+      var countEl = document.getElementById('diag-summary-count');
+      if (countEl) countEl.textContent = `${Runtime.diagLogs.length} merkintää`;
+
+      var healthBox = document.getElementById('diag-health-box');
+      if (healthBox) {
+        var apiAvail = typeof window.notebookAppApi !== 'undefined' ? 'AppState Aktiivinen' : 'Muistitila (ei isäntää)';
+        healthBox.innerHTML = `<strong>GPS:</strong> ${Runtime.gpsMode} · <strong>WakeLock:</strong> ${Runtime.wakeLockState}<br><strong>Tallennus:</strong> ${apiAvail} · <strong>MML:</strong> ${AppState.mmlStatusText}`;
+      }
+
+      var list = document.getElementById('diag-log-list');
+      if (list) {
+        if (Runtime.diagLogs.length === 0) {
+          list.innerHTML = `<div class="log-entry">Ei lokimerkintöjä.</div>`;
+        } else {
+          list.innerHTML = Runtime.diagLogs.map(function(item) {
+            var cls = item.level === 'err' ? 'err' : (item.level === 'warn' ? 'warn' : (item.level === 'ok' ? 'ok' : ''));
+            return `<div class="log-entry ${cls}"><strong>${item.ts}</strong> ${escapeHtml(item.msg)}</div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================================
+       State Persistence (notebookAppApi AppState)
+       ========================================================================= */
+    function scheduleSaveState() {
+      if (Runtime.saveTimer) clearTimeout(Runtime.saveTimer);
+      Runtime.saveTimer = setTimeout(function() {
+        persistAppStateNow();
+      }, 250);
+    }
+
+    async function persistAppStateNow() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(AppState);
+        }
+      } catch (err) {
+        addDiag('warn', `AppState-tallennusvirhe: ${err.message || err}`);
+      }
+    }
+
+    async function restoreAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            Object.keys(DEFAULT_STATE).forEach(function(k) {
+              if (saved[k] !== undefined) {
+                if (k === 'hudWidgets' && typeof saved[k] === 'object') {
+                  AppState.hudWidgets = Object.assign({}, DEFAULT_STATE.hudWidgets, saved.hudWidgets);
+                } else if (k === 'hirv' && typeof saved[k] === 'object') {
+                  AppState.hirv = Object.assign({}, DEFAULT_STATE.hirv, saved.hirv);
+                } else {
+                  AppState[k] = saved[k];
+                }
+              }
+            });
+            addDiag('ok', 'Asetukset, MML-avain ja kenttätila palautettu AppState-muistista.');
+          }
+        }
+      } catch (err) {
+        addDiag('warn', `AppState-palautus epäonnistui: ${err.message || err}`);
+      }
+    }
+
+    /* =========================================================================
+       Theme Engine (Multi-theme + OS MatchMedia Auto-read)
+       ========================================================================= */
+    function resolveEffectiveTheme(choice) {
+      if (choice === 'auto') {
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        return prefersLight ? 'day-light' : 'amoled';
+      }
+      return choice || 'amoled';
+    }
+
+    function applyTheme(choice) {
+      AppState.theme = choice;
+      var eff = resolveEffectiveTheme(choice);
+      document.documentElement.setAttribute('data-theme', eff);
+      var lbl = document.getElementById('active-theme-label');
+      if (lbl) lbl.textContent = choice === 'auto' ? `AUTO (${eff})` : eff.toUpperCase();
+      var sel = document.getElementById('select-theme');
+      if (sel) sel.value = choice;
+      drawMap();
+    }
+
+    function onThemeSelectChange(val) {
+      applyTheme(val);
+      scheduleSaveState();
+      addDiag('info', `Teema vaihdettu: ${val}`);
+    }
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq && typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', function() {
+          if (AppState.theme === 'auto') applyTheme('auto');
+        });
+      }
+    }
+
+    /* =========================================================================
+       Fullscreen & Sheet Controls (Tap Map to Dismiss)
+       ========================================================================= */
+    function toggleFullscreenMode() {
+      var el = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) {
+          el.requestFullscreen().catch(function(err) {
+            addDiag('warn', `Koko näytön pyyntö estetty kehyksessä: ${err.message || err}`);
+          });
+        } else {
+          addDiag('warn', 'Selain ei tue Fullscreen API:a tässä näkymässä.');
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function() {});
+        }
+      }
+      updateFullscreenLabels();
+    }
+
+    function updateFullscreenLabels() {
+      var isFull = Boolean(document.fullscreenElement);
+      var lbl = document.getElementById('fullscreen-label-sheet');
+      if (lbl) lbl.textContent = isFull ? 'Poistu koko näytöstä' : 'Koko näytön tila';
+    }
+    document.addEventListener('fullscreenchange', updateFullscreenLabels);
+
+    function toggleControlSheet() {
+      if (Runtime.isSheetOpen) closeControlSheet();
+      else openControlTab(Runtime.activeTab || 'tab-hud');
+    }
+
+    function openControlTab(tabId) {
+      Runtime.isSheetOpen = true;
+      var sheet = document.getElementById('control-sheet');
+      var back = document.getElementById('sheet-backdrop');
+      if (sheet) sheet.classList.add('open');
+      if (back) back.classList.add('open');
+      switchControlTab(tabId);
+    }
+
+    function closeControlSheet() {
+      Runtime.isSheetOpen = false;
+      var sheet = document.getElementById('control-sheet');
+      var back = document.getElementById('sheet-backdrop');
+      if (sheet) sheet.classList.remove('open');
+      if (back) back.classList.remove('open');
+    }
+
+    function switchControlTab(tabId) {
+      Runtime.activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.id === 'nav-' + tabId);
+      });
+      document.querySelectorAll('.tab-pane').forEach(function(pane) {
+        pane.classList.toggle('active', pane.id === tabId);
+      });
+    }
+
+    /* =========================================================================
+       Live GPS Engine (High-Accuracy -> Automatic Network Fallback + WakeLock)
+       ========================================================================= */
+    function updateGpsBanner(stateCls, msg) {
+      var pill = document.getElementById('gps-status-pill');
+      var txt = document.getElementById('gps-status-text');
+      if (pill) {
+        pill.classList.remove('state-ok', 'state-warn', 'state-err');
+        pill.classList.add(stateCls);
+      }
+      if (txt) txt.textContent = msg;
+    }
+
+    function startLiveGpsEngine() {
+      if (!('geolocation' in navigator)) {
+        Runtime.gpsMode = 'error';
+        updateGpsBanner('state-err', 'Selain ei tue GPS-paikannusta');
+        addDiag('err', 'navigator.geolocation puuttuu.');
+        return;
+      }
+      stopGpsWatch();
+      Runtime.gpsMode = 'high';
+      updateGpsBanner('state-warn', 'Haetaan tarkkaa GNSS-sijaintia…');
+      addDiag('info', 'Käynnistetään tarkka satelliittipaikannus (enableHighAccuracy: true).');
+
+      try {
+        Runtime.gpsWatchId = navigator.geolocation.watchPosition(
+          onGpsSuccess,
+          onHighAccuracyError,
+          { enableHighAccuracy: true, timeout: 9000, maximumAge: 5000 }
+        );
+      } catch (err) {
+        addDiag('err', `watchPosition poikkeus: ${err.message || err}`);
+        startNetworkFallbackGps();
+      }
+      requestScreenWakeLock();
+    }
+
+    function onHighAccuracyError(err) {
+      var code = err && err.code ? err.code : 0;
+      if (code === 1) {
+        Runtime.gpsMode = 'denied';
+        updateGpsBanner('state-err', 'Sijainti estetty (koodi 1) — avaa selaimessa ja salli sijainti');
+        addDiag('err', 'GPS PERMISSION_DENIED (koodi 1): Käyttäjä tai selaimen kehys esti sijainnin.');
+        return;
+      }
+      var codeDesc = code === 3 ? 'Aikakatkaisu (koodi 3)' : 'Sijainti ei saatavilla (koodi 2)';
+      addDiag('warn', `Tarkka GPS: ${codeDesc} — siirrytään automaattisesti verkkopaikannukseen.`);
+      startNetworkFallbackGps();
+    }
+
+    function startNetworkFallbackGps() {
+      stopGpsWatch();
+      Runtime.gpsMode = 'fallback';
+      updateGpsBanner('state-warn', 'Haetaan verkkopaikannuksella (sisätila-varatila)…');
+
+      navigator.geolocation.getCurrentPosition(
+        onGpsSuccess,
+        function(err) {
+          var code = err && err.code ? err.code : 0;
+          if (code === 1) {
+            Runtime.gpsMode = 'denied';
+            updateGpsBanner('state-err', 'Sijainti estetty (koodi 1) — avaa selaimessa ja salli sijainti');
+          } else {
+            Runtime.gpsMode = 'error';
+            updateGpsBanner('state-err', `Paikannusvirhe (koodi ${code}) — yritä Keskitä-napilla`);
+          }
+          addDiag('err', `Verkkopaikannus epäonnistui (koodi ${code}): ${err.message || ''}`);
+        },
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 180000 }
+      );
+
+      Runtime.gpsWatchId = navigator.geolocation.watchPosition(
+        onGpsSuccess,
+        function(err) {
+          addDiag('warn', `Verkko-watch virhe (koodi ${err.code}): ${err.message || ''}`);
+        },
+        { enableHighAccuracy: false, timeout: 20000, maximumAge: 120000 }
+      );
+
+      // Periodically attempt to upgrade back to high accuracy GNSS
+      if (Runtime.gpsUpgradeTimer) clearTimeout(Runtime.gpsUpgradeTimer);
+      Runtime.gpsUpgradeTimer = setTimeout(function() {
+        if (Runtime.gpsMode === 'fallback') {
+          navigator.geolocation.getCurrentPosition(
+            function(pos) {
+              addDiag('ok', 'Satelliittilukitus saatu — päivitetään tarkkaan GNSS-tilaan.');
+              onGpsSuccess(pos);
+              startLiveGpsEngine();
+            },
+            function() {},
+            { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+          );
+        }
+      }, 25000);
+    }
+
+    function stopGpsWatch() {
+      if (Runtime.gpsWatchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(Runtime.gpsWatchId);
+        Runtime.gpsWatchId = null;
+      }
+      if (Runtime.gpsUpgradeTimer) {
+        clearTimeout(Runtime.gpsUpgradeTimer);
+        Runtime.gpsUpgradeTimer = null;
+      }
+    }
+
+    function onGpsSuccess(pos) {
+      var c = pos.coords;
+      var wasLocked = Runtime.gpsLocked;
+      Runtime.gpsLocked = true;
+      Runtime.gpsLat = c.latitude;
+      Runtime.gpsLon = c.longitude;
+      Runtime.gpsAcc = Math.round(c.accuracy || 0);
+      Runtime.gpsAlt = c.altitude !== null ? Math.round(c.altitude) : null;
+      Runtime.gpsHeading = c.heading;
+      Runtime.gpsSpeed = c.speed;
+
+      if (!wasLocked) {
+        Runtime.camLat = c.latitude;
+        Runtime.camLon = c.longitude;
+        Runtime.lastMoveLat = c.latitude;
+        Runtime.lastMoveLon = c.longitude;
+        Runtime.passStartTs = Date.now();
+        addDiag('ok', `GPS lukittu: ${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)} (±${Runtime.gpsAcc} m)`);
+      }
+
+      var modeLabel = Runtime.gpsMode === 'fallback' ? 'Verkko-GPS' : 'GNSS';
+      updateGpsBanner('state-ok', `${modeLabel} ±${Runtime.gpsAcc} m`);
+
+      // Stationary pass time calculation (resets if moved > 25 m)
+      if (Runtime.lastMoveLat !== null) {
+        var moved = haversineMeters(Runtime.lastMoveLat, Runtime.lastMoveLon, c.latitude, c.longitude);
+        if (moved > 25) {
+          Runtime.lastMoveLat = c.latitude;
+          Runtime.lastMoveLon = c.longitude;
+          Runtime.passStartTs = Date.now();
+        }
+      }
+      Runtime.passMinutes = Math.floor((Date.now() - Runtime.passStartTs) / 60000);
+
+      // GPX Track recording (only when moved >= 8 m to avoid jitter)
+      if (Runtime.gpxRecording) {
+        var pts = Runtime.gpxPoints;
+        var shouldAdd = pts.length === 0;
+        if (!shouldAdd) {
+          var last = pts[pts.length - 1];
+          var step = haversineMeters(last.lat, last.lon, c.latitude, c.longitude);
+          if (step >= 8 && step < 5000) {
+            Runtime.totalDistanceM += step;
+            shouldAdd = true;
+          }
+        }
+        if (shouldAdd) {
+          pts.push({
+            lat: c.latitude,
+            lon: c.longitude,
+            ele: Runtime.gpsAlt || 0,
+            ts: new Date().toISOString()
+          });
+        }
+      }
+
+      updateSolarModel();
+      renderHudAll();
+      drawMap();
+    }
+
+    function retryGpsLock() {
+      startLiveGpsEngine();
+    }
+
+    function centerOnGps() {
+      if (Runtime.gpsLocked && Runtime.gpsLat !== null) {
+        Runtime.camLat = Runtime.gpsLat;
+        Runtime.camLon = Runtime.gpsLon;
+        drawMap();
+        addDiag('info', 'Kartta keskitetty omaan GPS-sijaintiin.');
+      } else {
+        addDiag('info', 'Sijaintia ei vielä ole — käynnistetään GPS-haku.');
+        startLiveGpsEngine();
+      }
+    }
+
+    function resetPassTimer() {
+      Runtime.passStartTs = Date.now();
+      Runtime.passMinutes = 0;
+      renderHudAll();
+      drawMap();
+      addDiag('info', 'Passissaoloaika nollattu.');
+    }
+
+    /* Wake Lock + visibilitychange background resume */
+    async function requestScreenWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        Runtime.wakeLockState = 'Ei tuettu selaimessa';
+        return;
+      }
+      try {
+        Runtime.wakeLockSentinel = await navigator.wakeLock.request('screen');
+        Runtime.wakeLockState = 'Aktiivinen';
+        Runtime.wakeLockSentinel.addEventListener('release', function() {
+          Runtime.wakeLockState = 'Vapautettu';
+          renderDiagnostics();
+        });
+        addDiag('ok', 'Wake Lock -herätyslukko aktivoitu taustaseurantaan.');
+      } catch (err) {
+        Runtime.wakeLockState = `Estetty (${err.name || 'virhe'})`;
+        addDiag('warn', `Wake Lock ei käytettävissä: ${err.message || err}`);
+      }
+      renderDiagnostics();
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') {
+        addDiag('info', 'Näyttö aktivoitu — palautetaan Wake Lock ja GPS-seuranta.');
+        requestScreenWakeLock();
+        if (Runtime.gpsWatchId === null || Runtime.gpsMode === 'error') {
+          startLiveGpsEngine();
+        }
+      }
+    });
+
+    /* =========================================================================
+       MML API Key & Multi-Route Verification Engine
+       ========================================================================= */
+    function onMmlFieldEdit() {
+      var wmtsEl = document.getElementById('input-mml-wmts');
+      var wcsEl = document.getElementById('input-mml-wcs');
+      var layerEl = document.getElementById('select-mml-layer');
+      var keyEl = document.getElementById('input-mml-apikey');
+      if (wmtsEl) AppState.mmlWmtsUrl = wmtsEl.value.trim();
+      if (wcsEl) AppState.mmlWcsUrl = wcsEl.value.trim();
+      if (layerEl) AppState.mmlLayer = layerEl.value;
+      if (keyEl) AppState.mmlApiKey = keyEl.value.trim();
+      scheduleSaveState();
+    }
+
+    function normalizeProbeHost(rawPath) {
+      var cleaned = String(rawPath || '').trim();
+      if (!cleaned) return '';
+      if (/^https?:\/\//i.test(cleaned)) return cleaned;
+      var proto = window.location.protocol === 'http:' ? 'http:' : 'https:';
+      return proto + '//' + cleaned;
+    }
+
+    async function saveAndVerifyMmlKey() {
+      onMmlFieldEdit();
+      await persistAppStateNow();
+
+      var statusBox = document.getElementById('mml-verify-status');
+      var routesList = document.getElementById('mml-route-results');
+      var badge = document.getElementById('mml-key-badge');
+      var apiKey = AppState.mmlApiKey;
+
+      if (!apiKey) {
+        AppState.mmlVerified = false;
+        AppState.mmlStatusText = 'Avain puuttuu';
+        if (statusBox) {
+          statusBox.className = 'status-box err';
+          statusBox.textContent = 'Syötä MML API-avain ennen vahvistusta.';
+        }
+        if (badge) badge.textContent = 'Avain puuttuu';
+        addDiag('warn', 'MML-vahvistus keskeytetty: API-avain tyhjä.');
+        return;
+      }
+
+      if (statusBox) {
+        statusBox.className = 'status-box warn';
+        statusBox.textContent = 'Tallennettu AppState-muistiin. Testataan MML-karttatiiltä neljällä reitillä (KVP, REST, <img>, HTTP Basic)…';
+      }
+
+      var baseHost = normalizeProbeHost(AppState.mmlWmtsUrl);
+      var originMatch = baseHost.match(/^([a-z]+:\/\/[^/]+)/i);
+      var origin = originMatch ? originMatch[1] : baseHost;
+      var layer = AppState.mmlLayer || 'maastokartta';
+      var sep = baseHost.indexOf('?') === -1 ? '?' : '&';
+
+      // Sample Finnish tile in WGS84_Pseudo-Mercator zoom 10 (Orivesi/Tampere)
+      var kvpUrl = `${origin}/avoin/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${encodeURIComponent(layer)}&STYLE=default&FORMAT=image/png&TILEMATRIXSET=WGS84_Pseudo-Mercator&TILEMATRIX=10&TILEROW=288&TILECOL=581&api-key=${encodeURIComponent(apiKey)}`;
+      var restUrl = `${origin}/avoin/wmts/1.0.0/${encodeURIComponent(layer)}/default/WGS84_Pseudo-Mercator/10/288/581.png?api-key=${encodeURIComponent(apiKey)}`;
+      var capUrl = `${baseHost}${sep}api-key=${encodeURIComponent(apiKey)}`;
+
+      var results = [];
+      results.push(await probeFetchRoute('1. KVP GetTile', kvpUrl, {}));
+      results.push(await probeFetchRoute('2. REST-tiili / Capabilities', restUrl, {}));
+      results.push(await probeImageRoute('3. Suora <img>-tiililataus', restUrl));
+      results.push(await probeFetchRoute('4. HTTP Basic Auth', capUrl, {
+        headers: { 'Authorization': 'Basic ' + btoa(apiKey + ':') }
+      }));
+
+      Runtime.mmlRoutes = results;
+      var anyOk = results.some(function(r) { return r.ok; });
+      AppState.mmlVerified = anyOk;
+      AppState.mmlStatusText = anyOk ? '200 OK (Vahvistettu)' : 'Estetty / Virhekoodi';
+      await persistAppStateNow();
+
+      if (badge) badge.textContent = AppState.mmlStatusText;
+      if (statusBox) {
+        statusBox.className = anyOk ? 'status-box ok' : 'status-box warn';
+        statusBox.textContent = anyOk
+          ? `Avain tallennettu ja vahvistettu (200 OK). Karttatiili vastaa oikealla MML-reitillä.`
+          : `Avain tallennettu pysyvästi AppState-muistiin. Kaikki suorat selainreitit palauttivat eston/virheen (esim. esikatselukehyksen CSP tai 401/403). Avaa Android-selaimessa täyteen tiiliyhteyteen.`;
+      }
+      if (routesList) {
+        routesList.innerHTML = results.map(function(r) {
+          var colorCls = r.ok ? 'color:var(--tertiary)' : 'color:var(--warning)';
+          return `<div class="route-item"><span>${escapeHtml(r.name)}</span><span style="${colorCls}">${escapeHtml(r.code)}</span></div>`;
+        }).join('');
+      }
+      renderDiagnostics();
+      addDiag(anyOk ? 'ok' : 'warn', `MML-avaintesti suoritettu: ${results.map(function(r){ return r.name + '=' + r.code; }).join(' | ')}`);
+    }
+
+    async function probeFetchRoute(name, url, opts) {
+      try {
+        var ctrl = new AbortController();
+        var timer = setTimeout(function() { ctrl.abort(); }, 5000);
+        var resp = await fetch(url, Object.assign({ method: 'GET', mode: 'cors', signal: ctrl.signal }, opts));
+        clearTimeout(timer);
+        return { name: name, ok: resp.ok, code: `HTTP ${resp.status} ${resp.statusText || ''}`.trim() };
+      } catch (err) {
+        var reason = err && err.name === 'AbortError' ? 'Aikakatkaisu' : 'CSP/CORS-esto tai offline';
+        return { name: name, ok: false, code: reason };
+      }
+    }
+
+    function probeImageRoute(name, url) {
+      return new Promise(function(resolve) {
+        var img = new Image();
+        var done = false;
+        var t = setTimeout(function() {
+          if (done) return;
+          done = true;
+          resolve({ name: name, ok: false, code: 'Aikakatkaisu' });
+        }, 5000);
+        img.onload = function() {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          resolve({ name: name, ok: true, code: `200 OK (${img.naturalWidth}×${img.naturalHeight})` });
+        };
+        img.onerror = function() {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          resolve({ name: name, ok: false, code: 'Lataus estetty (CSP/403)' });
+        };
+        img.src = url;
+      });
+    }
+
+    /* =========================================================================
+       Solar Calculator, Inversion Model & Weather Fetch
+       ========================================================================= */
+    function computeSolarData(lat, lon, dateObj) {
+      var d = dateObj || new Date();
+      var start = new Date(d.getFullYear(), 0, 0);
+      var diff = d - start;
+      var dayOfYear = Math.floor(diff / 86400000);
+      var rad = Math.PI / 180;
+      var deg = 180 / Math.PI;
+
+      // Fractional year gamma (radians)
+      var hour = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+      var gamma = (2 * Math.PI / 365) * (dayOfYear - 1 + (hour - 12) / 24);
+
+      var eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+      var decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+
+      var tzOffsetMin = -d.getTimezoneOffset();
+      var trueSolarMin = (hour * 60 + eqTime + 4 * lon - tzOffsetMin + 1440) % 1440;
+      var haDeg = (trueSolarMin / 4) - 180;
+      var sinAlt = Math.sin(lat * rad) * Math.sin(decl) + Math.cos(lat * rad) * Math.cos(decl) * Math.cos(haDeg * rad);
+      var elevDeg = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * deg;
+
+      // Sunrise / Sunset hour angle (90.833 deg zenith)
+      var cosHa = (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl);
+      var sunriseStr = 'Kaamos';
+      var sunsetStr = 'Kaamos';
+      var minsToTransition = 999;
+
+      if (cosHa >= -1 && cosHa <= 1) {
+        var haRise = Math.acos(cosHa) * deg;
+        var noonMin = 720 - 4 * lon - eqTime + tzOffsetMin;
+        var riseMin = noonMin - haRise * 4;
+        var setMin = noonMin + haRise * 4;
+        sunriseStr = fmtMinutesHHMM(riseMin);
+        sunsetStr = fmtMinutesHHMM(setMin);
+        var nowMin = hour * 60;
+        minsToTransition = Math.min(Math.abs(nowMin - riseMin), Math.abs(nowMin - setMin));
+      }
+
+      var wind = Number(AppState.windSpeedMs) || 3.0;
+      var isInversion = (minsToTransition <= 75 && wind <= 5.5) || (elevDeg < 4 && wind <= 3.5);
+      var driftShiftDeg = isInversion ? (elevDeg < 2 ? 22 : 14) : 0;
+      var plumeFactor = isInversion ? 1.42 : 1.0;
+
+      return {
+        elevDeg: elevDeg,
+        sunriseStr: sunriseStr,
+        sunsetStr: sunsetStr,
+        minsToTransition: Math.round(minsToTransition),
+        isInversion: isInversion,
+        driftShiftDeg: driftShiftDeg,
+        plumeFactor: plumeFactor
+      };
+    }
+
+    function fmtMinutesHHMM(totalMin) {
+      var m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      var h = Math.floor(m / 60);
+      var mm = m % 60;
+      return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    }
+
+    function updateSolarModel() {
+      var lat = Runtime.gpsLat !== null ? Runtime.gpsLat : Runtime.camLat;
+      var lon = Runtime.gpsLon !== null ? Runtime.gpsLon : Runtime.camLon;
+      Runtime.solarInfo = computeSolarData(lat, lon, new Date());
+      var box = document.getElementById('solar-inversion-box');
+      if (box && Runtime.solarInfo) {
+        var s = Runtime.solarInfo;
+        box.className = s.isInversion ? 'status-box warn' : 'status-box ok';
+        box.innerHTML = `<strong>Aurinko:</strong> Nousu ${s.sunriseStr} · Lasku ${s.sunsetStr} · Korkeus ${s.elevDeg.toFixed(1)}°<br>` +
+          (s.isInversion
+            ? `<strong>Lämpötilainversio aktiivinen:</strong> Haju kerrostuu maanpintaan (${s.plumeFactor.toFixed(2)}× kantama), rinne-/siirtymäkääntö +${s.driftShiftDeg}°.`
+            : `<strong>Normaali sekoittuminen:</strong> Ei voimakasta inversiota; hajukartio seuraa pintatuulta.`);
+      }
+      updateAiSpeciesPanel();
+    }
+
+    async function fetchWeatherAndPhenomena() {
+      var src = AppState.weatherSource;
+      var lat = Runtime.gpsLat !== null ? Runtime.gpsLat : Runtime.camLat;
+      var lon = Runtime.gpsLon !== null ? Runtime.gpsLon : Runtime.camLon;
+      if (src === 'manual') {
+        updateSolarModel();
+        addDiag('info', 'Säämalli päivitetty manuaalisista kenttäarvoista.');
+        return;
+      }
+      var proto = window.location.protocol === 'http:' ? 'http:' : 'https:';
+      var targetUrl = src === 'open-meteo'
+        ? `${proto}//api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=wind_speed_10m,wind_direction_10m`
+        : `${proto}//opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::forecast::harmonie::surface::point::simple&latlon=${lat.toFixed(4)},${lon.toFixed(4)}&parameters=WindSpeedMS,WindDirection`;
+
+      try {
+        var ctrl = new AbortController();
+        var timer = setTimeout(function() { ctrl.abort(); }, 5000);
+        var resp = await fetch(targetUrl, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        if (src === 'open-meteo') {
+          var json = await resp.json();
+          if (json && json.current) {
+            AppState.windSpeedMs = Number(json.current.wind_speed_10m) || AppState.windSpeedMs;
+            AppState.windDirDeg = Math.round(Number(json.current.wind_direction_10m) || AppState.windDirDeg);
+            syncWindInputsToState();
+            addDiag('ok', `Open-Meteo päivitetty: ${AppState.windDirDeg}° ${AppState.windSpeedMs} m/s`);
+          }
+        } else {
+          var xmlText = await resp.text();
+          var doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+          var elems = doc.getElementsByTagNameNS('*', 'BsWfsElement');
+          for (var i = 0; i < elems.length; i++) {
+            var pNameEl = elems[i].getElementsByTagNameNS('*', 'ParameterName')[0];
+            var pValEl = elems[i].getElementsByTagNameNS('*', 'ParameterValue')[0];
+            if (pNameEl && pValEl) {
+              var pn = pNameEl.textContent.trim();
+              var pv = parseFloat(pValEl.textContent);
+              if (!isNaN(pv)) {
+                if (pn === 'WindSpeedMS') AppState.windSpeedMs = Math.round(pv * 10) / 10;
+                if (pn === 'WindDirection') AppState.windDirDeg = Math.round(pv);
+              }
+            }
+          }
+          syncWindInputsToState();
+          addDiag('ok', `FMI HARMONIE päivitetty: ${AppState.windDirDeg}° ${AppState.windSpeedMs} m/s`);
+        }
+      } catch (err) {
+        addDiag('warn', `Automaattinen säähaku estetty tai offline (${err.message || err}). Käytetään manuaalisia tuuliarvoja & paikallista aurinkolaskentaa.`);
+      }
+      updateSolarModel();
+      renderHudAll();
+      drawMap();
+      scheduleSaveState();
+    }
+
+    function syncWindDirFromSlider(v) {
+      AppState.windDirDeg = clampNum(v, 0, 359);
+      var num = document.getElementById('num-wind-dir');
+      var lbl = document.getElementById('val-wind-dir');
+      if (num) num.value = AppState.windDirDeg;
+      if (lbl) lbl.textContent = `${AppState.windDirDeg}°`;
+      updateSolarModel();
+      renderHudAll();
+      drawMap();
+      scheduleSaveState();
+    }
+    function syncWindDirFromNumber(v) {
+      AppState.windDirDeg = clampNum(v, 0, 359);
+      var sld = document.getElementById('slider-wind-dir');
+      var lbl = document.getElementById('val-wind-dir');
+      if (sld) sld.value = AppState.windDirDeg;
+      if (lbl) lbl.textContent = `${AppState.windDirDeg}°`;
+      updateSolarModel();
+      renderHudAll();
+      drawMap();
+      scheduleSaveState();
+    }
+
+    function syncWindSpdFromSlider(v) {
+      AppState.windSpeedMs = clampNum(v, 0.2, 20);
+      var num = document.getElementById('num-wind-spd');
+      var lbl = document.getElementById('val-wind-spd');
+      if (num) num.value = AppState.windSpeedMs;
+      if (lbl) lbl.textContent = `${AppState.windSpeedMs.toFixed(1)} m/s`;
+      updateSolarModel();
+      renderHudAll();
+      drawMap();
+      scheduleSaveState();
+    }
+    function syncWindSpdFromNumber(v) {
+      AppState.windSpeedMs = clampNum(v, 0.2, 20);
+      var sld = document.getElementById('slider-wind-spd');
+      var lbl = document.getElementById('val-wind-spd');
+      if (sld) sld.value = AppState.windSpeedMs;
+      if (lbl) lbl.textContent = `${AppState.windSpeedMs.toFixed(1)} m/s`;
+      updateSolarModel();
+      renderHudAll();
+      drawMap();
+      scheduleSaveState();
+    }
+
+    function syncWindInputsToState() {
+      var sd = document.getElementById('slider-wind-dir');
+      var nd = document.getElementById('num-wind-dir');
+      var ld = document.getElementById('val-wind-dir');
+      var ss = document.getElementById('slider-wind-spd');
+      var ns = document.getElementById('num-wind-spd');
+      var ls = document.getElementById('val-wind-spd');
+      if (sd) sd.value = AppState.windDirDeg;
+      if (nd) nd.value = AppState.windDirDeg;
+      if (ld) ld.textContent = `${AppState.windDirDeg}°`;
+      if (ss) ss.value = AppState.windSpeedMs;
+      if (ns) ns.value = AppState.windSpeedMs;
+      if (ls) ls.textContent = `${Number(AppState.windSpeedMs).toFixed(1)} m/s`;
+    }
+
+    function onCanopyChange(v) {
+      AppState.canopyType = v;
+      updateSolarModel();
+      renderHudAll();
+      drawMap();
+      scheduleSaveState();
+    }
+
+    function onWeatherSourceChange(v) {
+      AppState.weatherSource = v;
+      scheduleSaveState();
+    }
+
+    function onAiSpeciesChange(v) {
+      AppState.aiSpecies = v;
+      updateAiSpeciesPanel();
+      renderHudAll();
+      drawMap();
+      scheduleSaveState();
+    }
+
+    function syncSnowFromSlider(v) {
+      AppState.snowDepthCm = clampNum(v, 0, 110);
+      var lbl = document.getElementById('val-snow-depth');
+      if (lbl) lbl.textContent = `${AppState.snowDepthCm} cm`;
+      updateAiSpeciesPanel();
+      drawMap();
+      scheduleSaveState();
+    }
+
+    function onDemSlopeChange(v) {
+      AppState.demSlopeType = v;
+      updateAiSpeciesPanel();
+      drawMap();
+      scheduleSaveState();
+    }
+
+    function getScentParameters() {
+      var wind = Number(AppState.windSpeedMs) || 3.0;
+      var passMin = Runtime.passMinutes || 0;
+      var s = Runtime.solarInfo || { driftShiftDeg: 0, plumeFactor: 1.0, isInversion: false };
+      var canopyFactor = AppState.canopyType === 'dense' ? 0.74 : (AppState.canopyType === 'open' ? 1.24 : 1.0);
+      var swirlDeg = AppState.canopyType === 'dense' ? 28 : (AppState.canopyType === 'open' ? 10 : 18);
+
+      // Wind blows FROM windDirDeg, so scent travels TO (windDirDeg + 180)
+      var downwindBearing = (Number(AppState.windDirDeg) + 180 + s.driftShiftDeg) % 360;
+      var rangeMeters = Math.round((130 + wind * 52 + Math.min(passMin, 120) * 2.6) * canopyFactor * s.plumeFactor);
+      var halfSpreadDeg = Math.min(62, Math.round(14 + (26 / (1 + 0.45 * wind)) + swirlDeg * 0.55 + Math.min(passMin, 60) * 0.14));
+
+      return {
+        downwindBearing: downwindBearing,
+        rangeMeters: rangeMeters,
+        halfSpreadDeg: halfSpreadDeg,
+        swirlDeg: swirlDeg,
+        isInversion: s.isInversion
+      };
+    }
+
+    function updateAiSpeciesPanel() {
+      var box = document.getElementById('ai-species-analysis');
+      var snowRow = document.getElementById('villisika-snow-row');
+      if (snowRow) snowRow.style.display = (AppState.aiSpecies === 'hirvi' || AppState.aiSpecies === 'villisika' || AppState.aiSpecies === 'ilves') ? 'grid' : 'none';
+      if (!box) return;
+
+      var scent = getScentParameters();
+      var karkkoBearing = (scent.downwindBearing + 35) % 360;
+      var slopeTxt = AppState.demSlopeType === 'steep' ? 'Jyrkkä rinne (>15°)' : (AppState.demSlopeType === 'ridge' ? 'Harjanne (6–15°)' : 'Loiva kangas (0–6°)');
+
+      if (AppState.aiSpecies === 'hirvi') {
+        box.innerHTML = `<strong>Hirvi-AI (0 dB):</strong> T1/T2/Y1-taimikot (Metsäkeskus WFS -yhteensopiva) + 2 m DEM (${slopeTxt}).<br><strong>Karkkoennuste:</strong> Todennäköisin pakosuunta ${karkkoBearing}° myötätuuleen suojaavaan T2/Y1-tiheikköön.`;
+      } else if (AppState.aiSpecies === 'karhu') {
+        box.innerHTML = `<strong>Karhu-AI (0 dB):</strong> Painottaa marjamaat (mustikka/puolukka) ja kosteikkovyöhykkeiden makuupaikat kaukana metsäautoteistä.`;
+      } else if (AppState.aiSpecies === 'villisika') {
+        var snow = AppState.snowDepthCm;
+        var snowNote = snow >= 35
+          ? `<strong>Syvä lumi (${snow} cm):</strong> Liikkumisenergia kasvaa jyrkästi; lauma käyttää tiukkoja valmiita uria ≤ 900 m suojasta.`
+          : `<strong>Lumi ${snow} cm:</strong> Vapaa liikkuminen ~87 km² verkossa, ruokinta- ja peltovyöhyke ≤ 900 m tiheiköstä.`;
+        box.innerHTML = `<strong>Villisika-AI (0 dB):</strong> ${snowNote}`;
+      } else if (AppState.aiSpecies === 'ilves') {
+        box.innerHTML = `<strong>Ilves-AI (0 dB):</strong> Korostaa 2 m korkeusmallin kalliojyrkänteet, louhikot ja rinteiden yläosan tähystyspaikat (${slopeTxt}).`;
+      } else {
+        box.innerHTML = `Laji-AI on kytketty pois päältä. Valitse laji aktivoidaksesi visuaalisen maastovektorin.`;
+      }
+    }
+
+    /* =========================================================================
+       Hunting Areas & GPX/GeoJSON Import/Export
+       ========================================================================= */
+    function onAreaPresetChange(val) {
+      AppState.areaPresetId = val;
+      var box = document.getElementById('area-status-box');
+      var badge = document.getElementById('area-active-label');
+      if (val && AREA_PRESETS[val]) {
+        var p = AREA_PRESETS[val];
+        Runtime.camLat = p.lat;
+        Runtime.camLon = p.lon;
+        Runtime.zoom = p.zoom;
+        if (box) box.textContent = p.info;
+        if (badge) badge.textContent = p.name;
+        drawMap();
+        addDiag('info', `Keskitetty alueelle: ${p.name}`);
+      } else {
+        if (badge) badge.textContent = 'Ei aluetta';
+      }
+      renderHudAll();
+      scheduleSaveState();
+    }
+
+    function applyAreaCode() {
+      var inp = document.getElementById('input-oma-riista');
+      var code = inp ? inp.value.trim() : '';
+      AppState.areaCodeInput = code;
+      var box = document.getElementById('area-status-box');
+      var badge = document.getElementById('area-active-label');
+      if (!code) {
+        if (box) box.textContent = 'Syötä Metsähallituksen lupa-alue numero (esim. 6612) tai Oma riista -tunnus.';
+        return;
+      }
+      if (code.indexOf('6612') !== -1) {
+        onAreaPresetChange('perho-6612');
+      } else if (code.toLowerCase().indexOf('orivesi') !== -1) {
+        onAreaPresetChange('orivesi-oms');
+      } else {
+        if (badge) badge.textContent = `Tunnus ${code}`;
+        if (box) box.textContent = `Aluetunnus "${code}" tallennettu. Voit tuoda varsinaisen rajageometrian GPX/GeoJSON-tiedostona alla.`;
+      }
+      scheduleSaveState();
+    }
+
+    function handleAreaFileImport(inputEl) {
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+      var file = inputEl.files[0];
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var text = String(ev.target.result || '');
+        var name = file.name.toLowerCase();
+        try {
+          var shapes = [];
+          if (name.endsWith('.gpx')) {
+            shapes = parseGpxToShapes(text);
+          } else {
+            shapes = parseGeoJsonToShapes(JSON.parse(text));
+          }
+          if (shapes.length === 0) throw new Error('Tiedostosta ei löytynyt koordinaattipisteitä.');
+          AppState.importedGeo = { name: file.name, shapes: shapes };
+          fitCameraToShapes(shapes);
+          var box = document.getElementById('area-status-box');
+          var badge = document.getElementById('area-active-label');
+          if (badge) badge.textContent = file.name;
+          if (box) box.textContent = `Tuotu "${file.name}": ${shapes.length} kohdetta piirretty kartalle.`;
+          drawMap();
+          renderHudAll();
+          scheduleSaveState();
+          addDiag('ok', `Tuotu aluetiedosto ${file.name} (${shapes.length} geometriaa).`);
+        } catch (err) {
+          addDiag('err', `Aluetiedoston luku epäonnistui: ${err.message || err}`);
+          var boxErr = document.getElementById('area-status-box');
+          if (boxErr) boxErr.textContent = `Virhe tiedostossa: ${err.message || err}`;
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function parseGpxToShapes(xmlText) {
+      var doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      var shapes = [];
+      var trks = doc.getElementsByTagName('trk');
+      for (var i = 0; i < trks.length; i++) {
+        var pts = trks[i].getElementsByTagName('trkpt');
+        var coords = [];
+        for (var j = 0; j < pts.length; j++) {
+          var lat = parseFloat(pts[j].getAttribute('lat'));
+          var lon = parseFloat(pts[j].getAttribute('lon'));
+          if (!isNaN(lat) && !isNaN(lon)) coords.push([lat, lon]);
+        }
+        if (coords.length > 0) shapes.push({ type: 'line', coords: coords });
+      }
+      var rtes = doc.getElementsByTagName('rte');
+      for (var r = 0; r < rtes.length; r++) {
+        var rpts = rtes[r].getElementsByTagName('rtept');
+        var rcoords = [];
+        for (var k = 0; k < rpts.length; k++) {
+          var rlat = parseFloat(rpts[k].getAttribute('lat'));
+          var rlon = parseFloat(rpts[k].getAttribute('lon'));
+          if (!isNaN(rlat) && !isNaN(rlon)) rcoords.push([rlat, rlon]);
+        }
+        if (rcoords.length > 0) shapes.push({ type: 'line', coords: rcoords });
+      }
+      var wpts = doc.getElementsByTagName('wpt');
+      for (var w = 0; w < wpts.length; w++) {
+        var wlat = parseFloat(wpts[w].getAttribute('lat'));
+        var wlon = parseFloat(wpts[w].getAttribute('lon'));
+        var wnameEl = wpts[w].getElementsByTagName('name')[0];
+        if (!isNaN(wlat) && !isNaN(wlon)) {
+          shapes.push({ type: 'point', coords: [[wlat, wlon]], label: wnameEl ? wnameEl.textContent : 'Piste' });
+        }
+      }
+      return shapes;
+    }
+
+    function parseGeoJsonToShapes(gj) {
+      var shapes = [];
+      function extractGeom(g, props) {
+        if (!g) return;
+        if (g.type === 'Polygon' && g.coordinates && g.coordinates[0]) {
+          shapes.push({ type: 'poly', coords: g.coordinates[0].map(function(c) { return [c[1], c[0]]; }) });
+        } else if (g.type === 'MultiPolygon' && g.coordinates) {
+          g.coordinates.forEach(function(p) {
+            if (p[0]) shapes.push({ type: 'poly', coords: p[0].map(function(c) { return [c[1], c[0]]; }) });
+          });
+        } else if (g.type === 'LineString' && g.coordinates) {
+          shapes.push({ type: 'line', coords: g.coordinates.map(function(c) { return [c[1], c[0]]; }) });
+        } else if (g.type === 'Point' && g.coordinates) {
+          shapes.push({ type: 'point', coords: [[g.coordinates[1], g.coordinates[0]]], label: (props && props.name) ? props.name : 'Kohde' });
+        } else if (g.type === 'GeometryCollection' && g.geometries) {
+          g.geometries.forEach(function(sub) { extractGeom(sub, props); });
+        }
+      }
+      if (gj.type === 'FeatureCollection' && Array.isArray(gj.features)) {
+        gj.features.forEach(function(f) { extractGeom(f.geometry, f.properties); });
+      } else if (gj.type === 'Feature') {
+        extractGeom(gj.geometry, gj.properties);
+      } else {
+        extractGeom(gj, {});
+      }
+      return shapes;
+    }
+
+    function fitCameraToShapes(shapes) {
+      var sumLat = 0, sumLon = 0, cnt = 0;
+      shapes.forEach(function(s) {
+        s.coords.forEach(function(c) {
+          sumLat += c[0]; sumLon += c[1]; cnt++;
+        });
+      });
+      if (cnt > 0) {
+        Runtime.camLat = sumLat / cnt;
+        Runtime.camLon = sumLon / cnt;
+        Runtime.zoom = 12.2;
+      }
+    }
+
+    function clearImportedArea() {
+      AppState.importedGeo = null;
+      AppState.areaPresetId = '';
+      var sel = document.getElementById('select-preset-area');
+      if (sel) sel.value = '';
+      var badge = document.getElementById('area-active-label');
+      if (badge) badge.textContent = 'Ei aluetta';
+      var box = document.getElementById('area-status-box');
+      if (box) box.textContent = 'Aluerajaus tyhjennetty.';
+      drawMap();
+      renderHudAll();
+      scheduleSaveState();
+    }
+
+    function toggleGpxRecording() {
+      Runtime.gpxRecording = !Runtime.gpxRecording;
+      addDiag('info', Runtime.gpxRecording ? 'GPX-jäljen tallennus käynnistetty.' : 'GPX-jäljen tallennus keskeytetty.');
+      renderHudAll();
+    }
+
+    function exportOwnGpxTrack() {
+      if (Runtime.gpxPoints.length === 0) {
+        addDiag('warn', 'GPX-vienti: ei vielä tallennettuja GPS-pisteitä.');
+        return;
+      }
+      var trkpts = Runtime.gpxPoints.map(function(p) {
+        return `      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}"><ele>${p.ele}</ele><time>${p.ts}</time></trkpt>`;
+      }).join('\n');
+      var gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="EraTutka">\n  <trk>\n    <name>Jahtijalki</name>\n    <trkseg>\n${trkpts}\n    </trkseg>\n  </trk>\n</gpx>\n`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: gpx,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'eratutka-jahtijalki.gpx'
+        });
+        addDiag('ok', `GPX-jälki viety (${Runtime.gpxPoints.length} pistettä).`);
+      } else {
+        addDiag('warn', 'Tiedostolataus vaatii isäntäsovelluksen rajapinnan.');
+      }
+    }
+
+    /* =========================================================================
+       Dog Collars (Traccar & ChirpStack — Zero Fake Dogs)
+       ========================================================================= */
+    function addCollarConfig() {
+      var nameEl = document.getElementById('input-collar-name');
+      var protoEl = document.getElementById('select-collar-proto');
+      var epEl = document.getElementById('input-collar-endpoint');
+      var devEl = document.getElementById('input-collar-deveui');
+
+      var name = nameEl ? nameEl.value.trim() : '';
+      var devId = devEl ? devEl.value.trim() : '';
+      if (!name || !devId) {
+        var st = document.getElementById('collar-poll-status');
+        if (st) st.textContent = 'Anna pannalle sekä nimi että Laite-ID / DevEUI.';
+        return;
+      }
+
+      AppState.collars.push({
+        id: 'col-' + Date.now(),
+        name: name,
+        proto: protoEl ? protoEl.value : 'traccar-eview',
+        endpoint: epEl ? epEl.value.trim() : '',
+        devEui: devId,
+        lat: null,
+        lon: null,
+        lastSeen: 'Odottaa palvelindataa',
+        barkRate: null
+      });
+      if (nameEl) nameEl.value = '';
+      if (devEl) devEl.value = '';
+      renderCollars();
+      renderHudAll();
+      scheduleSaveState();
+      addDiag('ok', `Lisätty tutkapanta "${name}" (${devId}).`);
+    }
+
+    function removeCollar(collarId) {
+      AppState.collars = AppState.collars.filter(function(c) { return c.id !== collarId; });
+      renderCollars();
+      renderHudAll();
+      drawMap();
+      scheduleSaveState();
+    }
+
+    async function pollCollarServers() {
+      var st = document.getElementById('collar-poll-status');
+      if (AppState.collars.length === 0) {
+        if (st) st.textContent = 'Ei liitettyjä tutkapantoja kyseltäväksi.';
+        return;
+      }
+      if (st) st.textContent = 'Kysellään Traccar/ChirpStack-rajapintoja…';
+      var updated = 0;
+      for (var i = 0; i < AppState.collars.length; i++) {
+        var c = AppState.collars[i];
+        if (!c.endpoint) continue;
+        try {
+          var url = normalizeProbeHost(c.endpoint);
+          var resp = await fetch(url, { method: 'GET' });
+          if (resp.ok) {
+            var data = await resp.json();
+            var rec = Array.isArray(data) ? data.find(function(x) { return String(x.deviceId || x.devEui) === c.devEui; }) : data;
+            if (rec && typeof rec.latitude === 'number' && typeof rec.longitude === 'number') {
+              c.lat = rec.latitude;
+              c.lon = rec.longitude;
+              c.lastSeen = new Date().toTimeString().slice(0, 8);
+              updated++;
+            }
+          }
+        } catch (err) {
+          addDiag('warn', `Pannan ${c.name} kysely estetty/virhe: ${err.message || err}`);
+        }
+      }
+      renderCollars();
+      drawMap();
+      if (st) st.textContent = updated > 0 ? `Päivitetty ${updated} panta(a).` : 'Yhtään palvelinvastausta ei saatu (tarkista osoite tai CORS/CSP).';
+    }
+
+    function renderCollars() {
+      var badge = document.getElementById('collar-count-badge');
+      var cont = document.getElementById('collar-list-container');
+      if (badge) badge.textContent = `${AppState.collars.length} pantaa`;
+      if (!cont) return;
+      if (AppState.collars.length === 0) {
+        cont.innerHTML = `<div class="empty-state">Ei liitettyjä tutkapantoja. Lisää todellinen Traccar- tai ChirpStack/LoRaWAN-panta alla olevalla lomakkeella.</div>`;
+        return;
+      }
+      cont.innerHTML = AppState.collars.map(function(c) {
+        var posTxt = c.lat !== null ? `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}` : 'Ei GPS-pakettia vielä';
+        return `<div class="widget-row" style="margin-bottom:var(--space-xs);">
+          <div class="widget-meta">
+            <div class="widget-name">${escapeHtml(c.name)} (${escapeHtml(c.devEui)})</div>
+            <div class="widget-live">${escapeHtml(c.proto)} · ${posTxt} · ${escapeHtml(c.lastSeen)}</div>
+          </div>
+          <button type="button" class="hud-btn danger" onclick="removeCollar('${escapeHtml(c.id)}')" aria-label="Poista panta">Poista</button>
+        </div>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       Official Kennelliitto HIRV Field Card
+       ========================================================================= */
+    function onHirvMetaChange() {
+      var dEl = document.getElementById('input-hirv-dog');
+      var tEl = document.getElementById('input-hirv-terrain');
+      if (dEl) AppState.hirv.dogName = dEl.value;
+      if (tEl) AppState.hirv.terrain = tEl.value;
+      scheduleSaveState();
+    }
+
+    function logHirvEvent(type) {
+      var ts = new Date().toTimeString().slice(0, 5);
+      var lat = Runtime.gpsLat !== null ? Runtime.gpsLat.toFixed(5) : '-';
+      var lon = Runtime.gpsLon !== null ? Runtime.gpsLon.toFixed(5) : '-';
+      AppState.hirv.events.unshift({
+        type: type,
+        time: ts,
+        ms: Date.now(),
+        lat: lat,
+        lon: lon
+      });
+      if (AppState.hirv.events.length > 80) AppState.hirv.events.length = 80;
+      renderHirvCard();
+      renderHudAll();
+      scheduleSaveState();
+      addDiag('info', `HIRV-merkintä: ${type} klo ${ts}`);
+    }
+
+    function onHirvScoreInput(idx, val) {
+      var num = clampNum(val, 0, 10);
+      AppState.hirv.scores[idx] = num;
+      renderHirvTotals();
+      renderHudAll();
+      scheduleSaveState();
+    }
+
+    function renderHirvTotals() {
+      var total = 0;
+      HIRV_CRITERIA.forEach(function(cr, i) {
+        var s = Number(AppState.hirv.scores[i]) || 0;
+        var pts = s * cr.mult;
+        total += pts;
+        var pEl = document.getElementById(`hirv-pts-${i}`);
+        if (pEl) pEl.textContent = `${pts.toFixed(1)} p`;
+      });
+
+      var tier = total >= 70 ? 'HIRV-1' : (total >= 60 ? 'HIRV-2' : (total >= 50 ? 'HIRV-3' : 'HIRV-0'));
+      var totEl = document.getElementById('hirv-total-score');
+      var tierEl = document.getElementById('hirv-tier-text');
+      var badgeEl = document.getElementById('hirv-prize-badge');
+      if (totEl) totEl.textContent = `${total.toFixed(1).replace('.', ',')} p`;
+      if (tierEl) tierEl.textContent = `${tier} (${total >= 50 ? 'Palkintosija' : 'Alle 50 p'})`;
+      if (badgeEl) badgeEl.textContent = `${tier} · ${total.toFixed(1)} p`;
+      return { total: total, tier: tier };
+    }
+
+    function renderHirvCard() {
+      var evs = AppState.hirv.events || [];
+      var cnt = { HAKU: 0, LOYTO: 0, KH: 0, KARKKO: 0, UH: 0, AT: 0, YO: 0 };
+      evs.forEach(function(e) { if (cnt[e.type] !== undefined) cnt[e.type]++; });
+
+      var cBox = document.getElementById('hirv-counters-box');
+      if (cBox) {
+        cBox.textContent = `Löytö: ${cnt.LOYTO} · KH: ${cnt.KH} · Karkot: ${cnt.KARKKO} · UH: ${cnt.UH} · AT: ${cnt.AT} · YO: ${cnt.YO} · Yht: ${evs.length} merkintää`;
+      }
+
+      var logEl = document.getElementById('hirv-events-log');
+      if (logEl) {
+        if (evs.length === 0) {
+          logEl.innerHTML = `<div class="log-entry">Ei kirjattuja koetapahtumia.</div>`;
+        } else {
+          logEl.innerHTML = evs.map(function(e) {
+            return `<div class="log-entry"><strong>${escapeHtml(e.time)}</strong> · ${escapeHtml(e.type)} (${e.lat}, ${e.lon})</div>`;
+          }).join('');
+        }
+      }
+
+      var rowsEl = document.getElementById('hirv-scoring-rows');
+      if (rowsEl) {
+        rowsEl.innerHTML = HIRV_CRITERIA.map(function(cr, i) {
+          var v = Number(AppState.hirv.scores[i]) || 0;
+          return `<div class="hirv-score-row">
+            <label for="hirv-in-${i}" style="font-size:0.875rem;">${escapeHtml(cr.name)} (×${cr.mult})</label>
+            <input type="number" id="hirv-in-${i}" class="field-input" style="min-height:38px; padding:4px 8px;" min="0" max="10" step="1" value="${v}" oninput="onHirvScoreInput(${i}, this.value)">
+            <span id="hirv-pts-${i}" class="data-label" style="text-align:right;">${(v * cr.mult).toFixed(1)} p</span>
+          </div>`;
+        }).join('');
+      }
+      renderHirvTotals();
+    }
+
+    function resetHirvCard(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Paina uudelleen nollataksesi';
+        setTimeout(function() {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Nollaa kortti';
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'Nollaa kortti';
+      }
+      AppState.hirv = { dogName: '', terrain: '', events: [], scores: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
+      var dEl = document.getElementById('input-hirv-dog');
+      var tEl = document.getElementById('input-hirv-terrain');
+      if (dEl) dEl.value = '';
+      if (tEl) tEl.value = '';
+      renderHirvCard();
+      renderHudAll();
+      scheduleSaveState();
+    }
+
+    function exportHirvReport() {
+      var res = renderHirvTotals();
+      var lines = [
+        `HIRV-MAASTOKORTTI — ERÄTUTKA`,
+        `Koira: ${AppState.hirv.dogName || '-'}`,
+        `Koemaasto: ${AppState.hirv.terrain || '-'}`,
+        `Päiväys: ${new Date().toLocaleDateString('fi-FI')}`,
+        `Tulos: ${res.total.toFixed(1)} p (${res.tier})`,
+        ``,
+        `ARVOSTELUPERUSTEET:`
+      ];
+      HIRV_CRITERIA.forEach(function(cr, i) {
+        var s = Number(AppState.hirv.scores[i]) || 0;
+        lines.push(`${cr.name} (×${cr.mult}): ${s} -> ${(s * cr.mult).toFixed(1)} p`);
+      });
+      lines.push('');
+      lines.push('TAPAHTUMAT:');
+      AppState.hirv.events.forEach(function(e) {
+        lines.push(`${e.time} | ${e.type} | ${e.lat}, ${e.lon}`);
+      });
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join('\n'),
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'hirv-maastokortti.txt'
+        });
+        addDiag('ok', 'HIRV-pöytäkirja viety tiedostoon.');
+      }
+    }
+
+    /* =========================================================================
+       Modular Collision-Free HUD & Programmable Buttons (Map <-> Gear)
+       ========================================================================= */
+    function getWidgetLiveContent(widgetId) {
+      var scent = getScentParameters();
+      var res = renderHirvTotals();
+      switch (widgetId) {
+        case 'w-coords':
+          if (Runtime.gpsLat === null) return { val: 'Odotetaan GPS', sub: 'Automaattihaku käynnissä' };
+          var tm = wgs84ToTm35Fin(Runtime.gpsLat, Runtime.gpsLon);
+          return {
+            val: `${Runtime.gpsLat.toFixed(4)}° N, ${Runtime.gpsLon.toFixed(4)}° E`,
+            sub: `TM35: N ${Math.round(tm.n)} E ${Math.round(tm.e)}`
+          };
+        case 'w-wind':
+          return {
+            val: `${AppState.windDirDeg}° · ${Number(AppState.windSpeedMs).toFixed(1)} m/s`,
+            sub: AppState.canopyType === 'dense' ? 'Kuusikkopyörre' : (AppState.canopyType === 'open' ? 'Avomaan virtaus' : 'Sekametsä')
+          };
+        case 'w-scent':
+          return {
+            val: `${scent.rangeMeters} m · ±${scent.halfSpreadDeg}°`,
+            sub: `Passissa ${Runtime.passMinutes} min · suunta ${scent.downwindBearing}°`
+          };
+        case 'w-sun':
+          var s = Runtime.solarInfo;
+          if (!s) return { val: '—', sub: 'Lasketaan' };
+          return {
+            val: s.isInversion ? 'Inversio PÄÄLLÄ' : `Aurinko ${s.elevDeg.toFixed(0)}°`,
+            sub: `↑ ${s.sunriseStr}  ↓ ${s.sunsetStr}`
+          };
+        case 'w-track':
+          return {
+            val: `${(Runtime.totalDistanceM / 1000).toFixed(2)} km`,
+            sub: `${Runtime.gpxRecording ? 'GPX ●' : 'GPX ❚❚'} ${Runtime.gpxPoints.length} pistettä`
+          };
+        case 'w-ai':
+          var spNames = { hirvi: 'Hirvi (T1/T2/2m)', karhu: 'Karhu (Marja)', villisika: 'Villisika (900m)', ilves: 'Ilves (Louhikko)', off: 'Pois' };
+          return {
+            val: spNames[AppState.aiSpecies] || AppState.aiSpecies,
+            sub: 'Äänetön kenttä-AI'
+          };
+        case 'w-hirv':
+          return {
+            val: `${res.total.toFixed(1)} p (${res.tier})`,
+            sub: `${AppState.hirv.events.length} tapahtumaa`
+          };
+        case 'w-collars':
+          return {
+            val: `${AppState.collars.length} pantaa`,
+            sub: AppState.collars.length === 0 ? 'Ei liitettyjä pantoja' : 'Traccar / ChirpStack'
+          };
+        case 'w-area':
+          var aLbl = AppState.importedGeo ? AppState.importedGeo.name : (AREA_PRESETS[AppState.areaPresetId] ? AREA_PRESETS[AppState.areaPresetId].name : 'Vapaa kartta');
+          return { val: aLbl, sub: AppState.areaCodeInput ? `Alue ${AppState.areaCodeInput}` : 'Aluerajaus' };
+        case 'w-zoom':
+          return { val: `Zoom ${Runtime.zoom.toFixed(1)}`, sub: 'Nipistä tai +/−' };
+        case 'w-center':
+          return { val: Runtime.gpsLocked ? 'Keskitä omaan' : 'Käynnistä GPS', sub: 'GPS-lukitus' };
+        case 'w-full':
+          return { val: document.fullscreenElement ? 'Koko näyttö' : 'Normaali', sub: 'Reunasta reunaan' };
+        default:
+          return { val: '—', sub: '' };
+      }
+    }
+
+    function setWidgetLocation(widgetId, loc) {
+      AppState.hudWidgets[widgetId] = loc;
+      renderHudAll();
+      scheduleSaveState();
+    }
+
+    function executeProgAction(actionId) {
+      switch (actionId) {
+        case 'log_kh': logHirvEvent('KH'); break;
+        case 'toggle_gpx': toggleGpxRecording(); break;
+        case 'refresh_weather': fetchWeatherAndPhenomena(); break;
+        case 'cycle_theme':
+          var order = ['amoled', 'night-red', 'forest-dark', 'day-light', 'auto'];
+          var idx = order.indexOf(AppState.theme);
+          var next = order[(idx + 1) % order.length];
+          onThemeSelectChange(next);
+          break;
+        case 'center_gps': centerOnGps(); break;
+        case 'open_hirv': openControlTab('tab-hirv'); break;
+        case 'open_diag': openControlTab('tab-diag'); break;
+      }
+    }
+
+    function onProgButtonChange(index, field, val) {
+      if (!AppState.progButtons[index]) return;
+      AppState.progButtons[index][field] = val;
+      if (field === 'action') {
+        var found = PROG_ACTIONS.find(function(a) { return a.id === val; });
+        if (found) AppState.progButtons[index].label = `${AppState.progButtons[index].id} · ${found.label.split(' ')[0]}`;
+      }
+      renderHudAll();
+      scheduleSaveState();
+    }
+
+    function renderHudAll() {
+      var topSlot = document.getElementById('hud-slot-top');
+      var railSlot = document.getElementById('hud-slot-rail');
+      var bottomSlot = document.getElementById('hud-slot-bottom');
+      var managerEl = document.getElementById('widget-manager-list');
+      var progCfgEl = document.getElementById('prog-buttons-config');
+
+      // 1. Top Overlay Data Cards (Only widgets mapped to 'map')
+      if (topSlot) {
+        var cardsHtml = '';
+        WIDGET_DEFS.forEach(function(w) {
+          if (w.allowed.indexOf('rail') !== -1 && AppState.hudWidgets[w.id] === 'rail') return;
+          if (AppState.hudWidgets[w.id] === 'map') {
+            var c = getWidgetLiveContent(w.id);
+            cardsHtml += `<div class="hud-card" id="hud-card-${w.id}">
+              <div class="hud-card-label"><span>${escapeHtml(w.title)}</span></div>
+              <div class="hud-card-val">${escapeHtml(c.val)}</div>
+              <div class="hud-card-sub">${escapeHtml(c.sub)}</div>
+            </div>`;
+          }
+        });
+        topSlot.innerHTML = cardsHtml;
+      }
+
+      // 2. Right Control Rail (Only buttons mapped to 'rail')
+      if (railSlot) {
+        var railHtml = '';
+        if (AppState.hudWidgets['w-zoom'] === 'rail') {
+          railHtml += `<button type="button" class="hud-btn" onclick="zoomMapBy(0.8)" aria-label="Lähennä karttaa">+</button>`;
+          railHtml += `<button type="button" class="hud-btn" onclick="zoomMapBy(-0.8)" aria-label="Loitonna karttaa">−</button>`;
+        }
+        if (AppState.hudWidgets['w-center'] === 'rail') {
+          railHtml += `<button type="button" class="hud-btn ${Runtime.gpsLocked ? 'active' : ''}" onclick="centerOnGps()" aria-label="Keskitä GPS-sijaintiin">
+            <i data-lucide="crosshair" aria-hidden="true"></i>
+          </button>`;
+        }
+        if (AppState.hudWidgets['w-full'] === 'rail') {
+          railHtml += `<button type="button" class="hud-btn" onclick="toggleFullscreenMode()" aria-label="Koko näytön tila">
+            <i data-lucide="maximize-2" aria-hidden="true"></i>
+          </button>`;
+        }
+        railSlot.innerHTML = railHtml;
+      }
+
+      // 3. Bottom Dock (w-ai if 'bottom' + programmable buttons mapped to 'bottom')
+      if (bottomSlot) {
+        var botHtml = '';
+        if (AppState.hudWidgets['w-ai'] === 'bottom') {
+          var speciesOpts = [
+            { id: 'hirvi', lbl: 'Hirvi' },
+            { id: 'karhu', lbl: 'Karhu' },
+            { id: 'villisika', lbl: 'Villisika' },
+            { id: 'ilves', lbl: 'Ilves' }
+          ];
+          botHtml += `<div class="prog-btn-row">` + speciesOpts.map(function(sp) {
+            var act = AppState.aiSpecies === sp.id ? 'active' : '';
+            return `<button type="button" class="hud-btn ${act}" style="min-height:40px;" onclick="onAiSpeciesChange('${sp.id}')">${sp.lbl}</button>`;
+          }).join('') + `</div>`;
+        }
+        var mapProgs = AppState.progButtons.filter(function(p) { return p.location === 'bottom'; });
+        if (mapProgs.length > 0) {
+          botHtml += `<div class="prog-btn-row">` + mapProgs.map(function(p) {
+            return `<button type="button" class="hud-btn" style="min-height:40px;" onclick="executeProgAction('${escapeHtml(p.action)}')">${escapeHtml(p.label)}</button>`;
+          }).join('') + `</div>`;
+        }
+        bottomSlot.innerHTML = botHtml;
+      }
+
+      // 4. Widget Manager inside Gear Control Center (ALL widgets usable & movable)
+      if (managerEl) {
+        managerEl.innerHTML = WIDGET_DEFS.map(function(w) {
+          var curLoc = AppState.hudWidgets[w.id] || w.defaultLoc;
+          var c = getWidgetLiveContent(w.id);
+          var mapLoc = w.allowed[0];
+          var isOnMap = curLoc !== 'gear';
+          var toggleTarget = isOnMap ? 'gear' : mapLoc;
+          var toggleLabel = isOnMap ? 'Siirrä rattaaseen' : 'Tuo kartalle';
+          return `<div class="widget-row">
+            <div class="widget-meta">
+              <div class="widget-name">${escapeHtml(w.title)}</div>
+              <div class="widget-live">${escapeHtml(c.val)} · ${escapeHtml(c.sub)}</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="hud-btn ${isOnMap ? 'active' : ''}" onclick="setWidgetLocation('${w.id}', '${toggleTarget}')">${toggleLabel}</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // 5. Programmable Buttons Config inside Gear Control Center
+      if (progCfgEl) {
+        progCfgEl.innerHTML = AppState.progButtons.map(function(p, idx) {
+          var opts = PROG_ACTIONS.map(function(a) {
+            return `<option value="${a.id}" ${p.action === a.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`;
+          }).join('');
+          var onMap = p.location === 'bottom';
+          return `<div class="widget-row" style="margin-bottom:var(--space-xs);">
+            <div class="widget-meta">
+              <div class="widget-name">${escapeHtml(p.id)}</div>
+              <select class="field-select" style="min-height:38px; margin-top:4px;" aria-label="Valitse toiminto painikkeelle ${escapeHtml(p.id)}" onchange="onProgButtonChange(${idx}, 'action', this.value)">${opts}</select>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="hud-btn" onclick="executeProgAction('${escapeHtml(p.action)}')">Suorita</button>
+              <button type="button" class="hud-btn ${onMap ? 'active' : ''}" onclick="onProgButtonChange(${idx}, 'location', '${onMap ? 'gear' : 'bottom'}')">${onMap ? 'Kartalla' : 'Rataksessa'}</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* =========================================================================
+       Geographic Math (Haversine, ETRS-TM35FIN, Canvas Projection)
+       ========================================================================= */
+    function clampNum(v, min, max) {
+      var n = parseFloat(v);
+      if (isNaN(n)) return min;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      var R = 6371000;
+      var rad = Math.PI / 180;
+      var dLat = (lat2 - lat1) * rad;
+      var dLon = (lon2 - lon1) * rad;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function destinationPoint(lat, lon, bearingDeg, distMeters) {
+      var R = 6371000;
+      var rad = Math.PI / 180;
+      var br = bearingDeg * rad;
+      var lat1 = lat * rad;
+      var lon1 = lon * rad;
+      var dr = distMeters / R;
+      var lat2 = Math.asin(Math.sin(lat1) * Math.cos(dr) + Math.cos(lat1) * Math.sin(dr) * Math.cos(br));
+      var lon2 = lon1 + Math.atan2(Math.sin(br) * Math.sin(dr) * Math.cos(lat1), Math.cos(dr) - Math.sin(lat1) * Math.sin(lat2));
+      return { lat: lat2 / rad, lon: lon2 / rad };
+    }
+
+    function wgs84ToTm35Fin(latDeg, lonDeg) {
+      var a = 6378137.0;
+      var f = 1 / 298.257222101;
+      var k0 = 0.9996;
+      var lon0 = 27 * Math.PI / 180;
+      var lat = latDeg * Math.PI / 180;
+      var lon = lonDeg * Math.PI / 180;
+      var n = f / (2 - f);
+      var A1 = (a / (1 + n)) * (1 + n * n / 4 + Math.pow(n, 4) / 64);
+      var e = Math.sqrt(2 * f - f * f);
+      var h1 = n / 2 - 2 * n * n / 3 + 5 * Math.pow(n, 3) / 16;
+      var h2 = 13 * n * n / 48 - 3 * Math.pow(n, 3) / 5;
+      var h3 = 61 * Math.pow(n, 3) / 240;
+      var t = Math.sinh(Math.atanh(Math.sin(lat)) - (2 * Math.sqrt(n) / (1 + n)) * Math.atanh((2 * Math.sqrt(n) / (1 + n)) * Math.sin(lat)));
+      var xi = Math.atan(t / Math.cos(lon - lon0));
+      var eta = Math.asinh(Math.sin(lon - lon0) / Math.sqrt(t * t + Math.cos(lon - lon0) * Math.cos(lon - lon0)));
+      var N = A1 * k0 * (xi + h1 * Math.sin(2 * xi) * Math.cosh(2 * eta) + h2 * Math.sin(4 * xi) * Math.cosh(4 * eta) + h3 * Math.sin(6 * xi) * Math.cosh(6 * eta));
+      var E = 500000 + A1 * k0 * (eta + h1 * Math.cos(2 * xi) * Math.sinh(2 * eta) + h2 * Math.cos(4 * xi) * Math.sinh(4 * eta) + h3 * Math.cos(6 * xi) * Math.sinh(6 * eta));
+      return { n: N, e: E };
+    }
+
+    function metersPerPixelAtZoom(lat, zoom) {
+      return (156543.03392 * Math.cos(lat * Math.PI / 180)) / Math.pow(2, zoom);
+    }
+
+    function latLonToScreen(lat, lon, width, height) {
+      var mpp = metersPerPixelAtZoom(Runtime.camLat, Runtime.zoom);
+      var mPerDegLat = 111320;
+      var mPerDegLon = 111320 * Math.cos(Runtime.camLat * Math.PI / 180);
+      var dx = ((lon - Runtime.camLon) * mPerDegLon) / mpp;
+      var dy = ((Runtime.camLat - lat) * mPerDegLat) / mpp;
+      return { x: width / 2 + dx, y: height / 2 + dy };
+    }
+
+    function zoomMapBy(delta, pivotX, pivotY) {
+      var canvas = document.getElementById('map-canvas');
+      if (!canvas) return;
+      var oldZoom = Runtime.zoom;
+      var newZoom = clampNum(oldZoom + delta, 6.0, 18.0);
+      if (newZoom === oldZoom) return;
+
+      if (pivotX !== undefined && pivotY !== undefined) {
+        var rect = canvas.getBoundingClientRect();
+        var cx = pivotX - rect.width / 2;
+        var cy = pivotY - rect.height / 2;
+        var mppOld = metersPerPixelAtZoom(Runtime.camLat, oldZoom);
+        var mppNew = metersPerPixelAtZoom(Runtime.camLat, newZoom);
+        var mPerDegLat = 111320;
+        var mPerDegLon = 111320 * Math.cos(Runtime.camLat * Math.PI / 180);
+        Runtime.camLon += (cx * (mppOld - mppNew)) / mPerDegLon;
+        Runtime.camLat -= (cy * (mppOld - mppNew)) / mPerDegLat;
+      }
+      Runtime.zoom = newZoom;
+      drawMap();
+      renderHudAll();
+    }
+
+    /* =========================================================================
+       Smooth Multi-Touch, Pinch-to-Zoom & Tap-to-Dismiss Gesture Engine
+       ========================================================================= */
+    function initMapGestures() {
+      var stage = document.getElementById('map-stage');
+      if (!stage) return;
+
+      stage.addEventListener('pointerdown', function(e) {
+        if (Runtime.isSheetOpen) closeControlSheet();
+        stage.setPointerCapture(e.pointerId);
+        Runtime.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (Runtime.pointers.size === 1) {
+          Runtime.isDragging = true;
+          Runtime.dragMoved = false;
+          Runtime.dragStartX = e.clientX;
+          Runtime.dragStartY = e.clientY;
+        } else if (Runtime.pointers.size === 2) {
+          Runtime.isDragging = false;
+          var pts = Array.from(Runtime.pointers.values());
+          Runtime.lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          Runtime.lastPinchCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        }
+      });
+
+      stage.addEventListener('pointermove', function(e) {
+        if (!Runtime.pointers.has(e.pointerId)) return;
+        Runtime.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (Runtime.pointers.size === 2) {
+          var pts = Array.from(Runtime.pointers.values());
+          var dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          var center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          if (Runtime.lastPinchDist && dist > 10) {
+            var scaleRatio = dist / Runtime.lastPinchDist;
+            var dZoom = Math.log2(scaleRatio);
+            zoomMapBy(dZoom, center.x, center.y);
+          }
+          if (Runtime.lastPinchCenter) {
+            panByPixels(center.x - Runtime.lastPinchCenter.x, center.y - Runtime.lastPinchCenter.y);
+          }
+          Runtime.lastPinchDist = dist;
+          Runtime.lastPinchCenter = center;
+          Runtime.dragMoved = true;
+        } else if (Runtime.pointers.size === 1 && Runtime.isDragging) {
+          var dx = e.clientX - Runtime.dragStartX;
+          var dy = e.clientY - Runtime.dragStartY;
+          if (Math.hypot(dx, dy) > 3) Runtime.dragMoved = true;
+          panByPixels(dx, dy);
+          Runtime.dragStartX = e.clientX;
+          Runtime.dragStartY = e.clientY;
+        }
+      });
+
+      function endPointer(e) {
+        Runtime.pointers.delete(e.pointerId);
+        if (Runtime.pointers.size < 2) {
+          Runtime.lastPinchDist = null;
+          Runtime.lastPinchCenter = null;
+        }
+        if (Runtime.pointers.size === 0) {
+          if (!Runtime.dragMoved) {
+            var now = Date.now();
+            if (now - Runtime.lastTapTs < 280) {
+              zoomMapBy(1.0, e.clientX, e.clientY);
+              Runtime.lastTapTs = 0;
+            } else {
+              Runtime.lastTapTs = now;
+            }
+          }
+          Runtime.isDragging = false;
+        }
+      }
+
+      stage.addEventListener('pointerup', endPointer);
+      stage.addEventListener('pointercancel', endPointer);
+
+      stage.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        var delta = e.deltaY < 0 ? 0.55 : -0.55;
+        zoomMapBy(delta, e.clientX, e.clientY);
+      }, { passive: false });
+    }
+
+    function panByPixels(dx, dy) {
+      var mpp = metersPerPixelAtZoom(Runtime.camLat, Runtime.zoom);
+      var mPerDegLat = 111320;
+      var mPerDegLon = 111320 * Math.cos(Runtime.camLat * Math.PI / 180);
+      Runtime.camLon -= (dx * mpp) / mPerDegLon;
+      Runtime.camLat += (dy * mpp) / mPerDegLat;
+      drawMap();
+    }
+
+    /* =========================================================================
+       Canvas Renderer (AMOLED Cartographic Grid, Organic Scent Cone, AI, GPX)
+       ========================================================================= */
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#63c7d6';
+    }
+
+    function drawMmlTilesIfVerified(ctx, w, h) {
+      if (!AppState.mmlVerified || !AppState.mmlApiKey) return;
+      var baseHost = normalizeProbeHost(AppState.mmlWmtsUrl);
+      var originMatch = baseHost.match(/^([a-z]+:\/\/[^/]+)/i);
+      if (!originMatch) return;
+      var origin = originMatch[1];
+      var layer = AppState.mmlLayer || 'maastokartta';
+      var z = Math.max(6, Math.min(16, Math.round(Runtime.zoom)));
+      var n = Math.pow(2, z);
+
+      function lonToTileX(lon) { return ((lon + 180) / 360) * n; }
+      function latToTileY(lat) {
+        var r = lat * Math.PI / 180;
+        return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
+      }
+      function tileXToLon(x) { return (x / n) * 360 - 180; }
+      function tileYToLat(y) {
+        var k = Math.PI - (2 * Math.PI * y) / n;
+        return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(k) - Math.exp(-k)));
+      }
+
+      var cx = lonToTileX(Runtime.camLon);
+      var cy = latToTileY(Runtime.camLat);
+      var tx0 = Math.floor(cx) - 2;
+      var tx1 = Math.floor(cx) + 2;
+      var ty0 = Math.floor(cy) - 2;
+      var ty1 = Math.floor(cy) + 2;
+
+      ctx.save();
+      ctx.globalAlpha = document.documentElement.getAttribute('data-theme') === 'day-light' ? 0.95 : 0.72;
+      for (var tx = tx0; tx <= tx1; tx++) {
+        for (var ty = ty0; ty <= ty1; ty++) {
+          if (tx < 0 || ty < 0 || tx >= n || ty >= n) continue;
+          var key = `${layer}/${z}/${ty}/${tx}`;
+          var cached = Runtime.tileCache.get(key);
+          if (!cached) {
+            var url = `${origin}/avoin/wmts/1.0.0/${encodeURIComponent(layer)}/default/WGS84_Pseudo-Mercator/${z}/${ty}/${tx}.png?api-key=${encodeURIComponent(AppState.mmlApiKey)}`;
+            var img = new Image();
+            img.crossOrigin = 'anonymous';
+            var entry = { status: 'loading', img: img };
+            Runtime.tileCache.set(key, entry);
+            if (Runtime.tileCache.size > 160) {
+              var firstKey = Runtime.tileCache.keys().next().value;
+              Runtime.tileCache.delete(firstKey);
+            }
+            img.onload = function(eRef) {
+              return function() { eRef.status = 'ok'; drawMap(); };
+            }(entry);
+            img.onerror = function(eRef) {
+              return function() { eRef.status = 'err'; };
+            }(entry);
+            img.src = url;
+          } else if (cached.status === 'ok') {
+            var pNW = latLonToScreen(tileYToLat(ty), tileXToLon(tx), w, h);
+            var pSE = latLonToScreen(tileYToLat(ty + 1), tileXToLon(tx + 1), w, h);
+            ctx.drawImage(cached.img, pNW.x, pNW.y, pSE.x - pNW.x + 0.5, pSE.y - pNW.y + 0.5);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawMap() {
+      var canvas = document.getElementById('map-canvas');
+      if (!canvas) return;
+      var rect = canvas.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.max(300, Math.round(rect.width));
+      var h = Math.max(300, Math.round(rect.height));
+
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      var ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1. Clean AMOLED / Theme Background + Verified MML WMTS Tiles (when verified)
+      ctx.fillStyle = getCssToken('--background');
+      ctx.fillRect(0, 0, w, h);
+      drawMmlTilesIfVerified(ctx, w, h);
+
+      var mpp = metersPerPixelAtZoom(Runtime.camLat, Runtime.zoom);
+      var gridMeters = mpp < 3 ? 100 : (mpp < 12 ? 500 : (mpp < 45 ? 1000 : 5000));
+      var gridPx = gridMeters / mpp;
+
+      // 2. Cartographic Metric Reference Grid (ETRS-TM35FIN-aligned spacing, NO fake roads)
+      var originScreen = latLonToScreen(Math.floor(Runtime.camLat * 100) / 100, Math.floor(Runtime.camLon * 100) / 100, w, h);
+      var offX = ((originScreen.x % gridPx) + gridPx) % gridPx;
+      var offY = ((originScreen.y % gridPx) + gridPx) % gridPx;
+
+      ctx.strokeStyle = getCssToken('--map-grid');
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var gx = offX; gx < w; gx += gridPx) {
+        ctx.moveTo(gx, 0); ctx.lineTo(gx, h);
+      }
+      for (var gy = offY; gy < h; gy += gridPx) {
+        ctx.moveTo(0, gy); ctx.lineTo(w, gy);
+      }
+      ctx.stroke();
+
+      // 3. Imported Real Area Polygon / GPX Overlay (if any)
+      if (AppState.importedGeo && Array.isArray(AppState.importedGeo.shapes)) {
+        AppState.importedGeo.shapes.forEach(function(shape) {
+          if (shape.type === 'poly' || shape.type === 'line') {
+            ctx.beginPath();
+            shape.coords.forEach(function(c, idx) {
+              var pt = latLonToScreen(c[0], c[1], w, h);
+              if (idx === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            });
+            if (shape.type === 'poly') {
+              ctx.closePath();
+              ctx.fillStyle = getCssToken('--cyan-tint');
+              ctx.fill();
+            }
+            ctx.strokeStyle = getCssToken('--primary');
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else if (shape.type === 'point' && shape.coords[0]) {
+            var pp = latLonToScreen(shape.coords[0][0], shape.coords[0][1], w, h);
+            ctx.fillStyle = getCssToken('--warning');
+            ctx.beginPath();
+            ctx.arc(pp.x, pp.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      // 4. Hunter Anchor (Live GPS or awaiting-lock center marker)
+      var anchorLat = Runtime.gpsLat !== null ? Runtime.gpsLat : Runtime.camLat;
+      var anchorLon = Runtime.gpsLon !== null ? Runtime.gpsLon : Runtime.camLon;
+      var anchorPt = latLonToScreen(anchorLat, anchorLon, w, h);
+
+      // Distance range rings (100 m, 500 m, 1000 m)
+      ctx.strokeStyle = getCssToken('--map-ring');
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 6]);
+      [100, 500, 1000].forEach(function(distM) {
+        var rPx = distM / mpp;
+        if (rPx > 22 && rPx < Math.max(w, h) * 1.2) {
+          ctx.beginPath();
+          ctx.arc(anchorPt.x, anchorPt.y, rPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = getCssToken('--on-surface-variant');
+          ctx.font = '11px "Geist Mono", monospace';
+          ctx.fillText(distM >= 1000 ? `${distM / 1000} km` : `${distM} m`, anchorPt.x + 6, anchorPt.y - rPx + 12);
+        }
+      });
+      ctx.setLineDash([]);
+
+      // 5. Organic Curved-Edge AI Scent Cone (Hajukartio — NO straight edges!)
+      drawOrganicScentCone(ctx, anchorLat, anchorLon, w, h);
+
+      // 6. Silent Multi-Species Field AI Vector (e.g., Hirvi karkkoennuste / Villisika 900 m ring)
+      drawSilentSpeciesVector(ctx, anchorLat, anchorLon, w, h, mpp);
+
+      // 7. Hunter Recorded GPX Track
+      if (Runtime.gpxPoints.length > 1) {
+        ctx.beginPath();
+        Runtime.gpxPoints.forEach(function(pt, i) {
+          var s = latLonToScreen(pt.lat, pt.lon, w, h);
+          if (i === 0) ctx.moveTo(s.x, s.y);
+          else ctx.lineTo(s.x, s.y);
+        });
+        ctx.strokeStyle = getCssToken('--tertiary');
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // 8. Connected Real Dog Collars (only if user added real collars with coordinates)
+      AppState.collars.forEach(function(col) {
+        if (col.lat === null || col.lon === null) return;
+        var cp = latLonToScreen(col.lat, col.lon, w, h);
+        ctx.fillStyle = getCssToken('--data-4');
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = getCssToken('--background');
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = getCssToken('--on-surface');
+        ctx.font = '600 12px "Instrument Sans", sans-serif';
+        ctx.fillText(col.name, cp.x + 11, cp.y + 4);
+      });
+
+      // 9. Hunter Marker (with GPS accuracy halo if locked)
+      if (Runtime.gpsLocked && Runtime.gpsAcc) {
+        var accPx = Math.min(180, Math.max(10, Runtime.gpsAcc / mpp));
+        ctx.fillStyle = getCssToken('--cyan-tint');
+        ctx.beginPath();
+        ctx.arc(anchorPt.x, anchorPt.y, accPx, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = Runtime.gpsLocked ? getCssToken('--primary') : getCssToken('--warning');
+      ctx.beginPath();
+      ctx.arc(anchorPt.x, anchorPt.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = getCssToken('--background');
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // 10. Scale bar & Wind compass indicator bottom-left of canvas
+      drawScaleBar(ctx, w, h, mpp, gridMeters);
+      ctx.restore();
+    }
+
+    function drawOrganicScentCone(ctx, originLat, originLon, w, h) {
+      var scent = getScentParameters();
+      var origin = latLonToScreen(originLat, originLon, w, h);
+      var layers = [
+        { scale: 1.0, spreadScale: 1.0, fill: getCssToken('--scent-outer'), stroke: null },
+        { scale: 0.72, spreadScale: 0.76, fill: getCssToken('--scent-mid'), stroke: null },
+        { scale: 0.45, spreadScale: 0.54, fill: getCssToken('--scent-core'), stroke: getCssToken('--scent-stroke') }
+      ];
+
+      layers.forEach(function(layer, lIdx) {
+        var maxDist = scent.rangeMeters * layer.scale;
+        var maxHalf = scent.halfSpreadDeg * layer.spreadScale;
+        var steps = 16;
+        var leftPts = [];
+        var rightPts = [];
+        var phase = Runtime.animPhase + lIdx * 0.8;
+
+        for (var i = 0; i <= steps; i++) {
+          var t = i / steps;
+          var dist = maxDist * t;
+          // Curved organic lateral eddy & meander
+          var meander = Math.sin(t * Math.PI * 1.4 + phase) * (scent.swirlDeg * 0.28 * t);
+          var curveSpread = maxHalf * Math.pow(t, 0.72) * (1 + 0.14 * Math.sin(t * Math.PI));
+
+          var pL = destinationPoint(originLat, originLon, scent.downwindBearing - curveSpread + meander, dist);
+          var pR = destinationPoint(originLat, originLon, scent.downwindBearing + curveSpread + meander, dist);
+          leftPts.push(latLonToScreen(pL.lat, pL.lon, w, h));
+          rightPts.push(latLonToScreen(pR.lat, pR.lon, w, h));
+        }
+
+        // Curved rounded cap across downwind front
+        var capPts = [];
+        for (var c = 1; c < 6; c++) {
+          var ct = c / 6;
+          var ang = (scent.downwindBearing - maxHalf) + ct * (2 * maxHalf);
+          var bulge = 1 + 0.08 * Math.sin(ct * Math.PI);
+          var cp = destinationPoint(originLat, originLon, ang, maxDist * bulge);
+          capPts.push(latLonToScreen(cp.lat, cp.lon, w, h));
+        }
+
+        var poly = [origin].concat(leftPts).concat(capPts).concat(rightPts.reverse());
+        drawSmoothClosedSpline(ctx, poly);
+        ctx.fillStyle = layer.fill;
+        ctx.fill();
+        if (layer.stroke) {
+          ctx.strokeStyle = layer.stroke;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      });
+    }
+
+    function drawSmoothClosedSpline(ctx, pts) {
+      if (pts.length < 3) return;
+      ctx.beginPath();
+      var len = pts.length;
+      var firstMidX = (pts[len - 1].x + pts[0].x) / 2;
+      var firstMidY = (pts[len - 1].y + pts[0].y) / 2;
+      ctx.moveTo(firstMidX, firstMidY);
+      for (var i = 0; i < len; i++) {
+        var next = pts[(i + 1) % len];
+        var midX = (pts[i].x + next.x) / 2;
+        var midY = (pts[i].y + next.y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+      }
+      ctx.closePath();
+    }
+
+    function drawSilentSpeciesVector(ctx, lat, lon, w, h, mpp) {
+      if (AppState.aiSpecies === 'off') return;
+      var scent = getScentParameters();
+      var o = latLonToScreen(lat, lon, w, h);
+
+      if (AppState.aiSpecies === 'hirvi') {
+        // Predicted karkko escape corridor (curved dashed arc downwind +35 deg)
+        var kBearing = (scent.downwindBearing + 35) % 360;
+        var pMid = destinationPoint(lat, lon, kBearing - 10, 420);
+        var pEnd = destinationPoint(lat, lon, kBearing, 850);
+        var sMid = latLonToScreen(pMid.lat, pMid.lon, w, h);
+        var sEnd = latLonToScreen(pEnd.lat, pEnd.lon, w, h);
+
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = getCssToken('--data-3');
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y);
+        ctx.quadraticCurveTo(sMid.x, sMid.y, sEnd.x, sEnd.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = getCssToken('--data-3');
+        ctx.font = '600 11px "Geist Mono", monospace';
+        ctx.fillText(`Karkkoennuste ${kBearing}°`, sEnd.x + 6, sEnd.y);
+        ctx.restore();
+      } else if (AppState.aiSpecies === 'villisika') {
+        // <= 900 m protection buffer ring
+        var r900 = 900 / mpp;
+        if (r900 > 20 && r900 < w * 1.5) {
+          ctx.save();
+          ctx.setLineDash([8, 5]);
+          ctx.strokeStyle = getCssToken('--data-4');
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, r900, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = getCssToken('--data-4');
+          ctx.font = '11px "Geist Mono", monospace';
+          ctx.fillText(`Villisika ≤900 m (lumi ${AppState.snowDepthCm} cm)`, o.x + 8, o.y + r900 - 8);
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawScaleBar(ctx, w, h, mpp, gridMeters) {
+      var barPx = gridMeters / mpp;
+      if (barPx < 36) barPx *= 2;
+      if (barPx > 140) barPx /= 2;
+      var actualM = Math.round(barPx * mpp);
+      var lbl = actualM >= 1000 ? `${(actualM / 1000).toFixed(1)} km` : `${actualM} m`;
+      var x = 14;
+      var y = h - 78;
+      ctx.fillStyle = getCssToken('--on-surface-variant');
+      ctx.font = '11px "Geist Mono", monospace';
+      ctx.fillText(lbl, x, y - 6);
+      ctx.strokeStyle = getCssToken('--on-surface');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 3);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + barPx, y);
+      ctx.lineTo(x + barPx, y - 3);
+      ctx.stroke();
+    }
+
+    /* =========================================================================
+       Initialization
+       ========================================================================= */
+    function populateInputsFromState() {
+      var selTheme = document.getElementById('select-theme');
+      if (selTheme) selTheme.value = AppState.theme;
+
+      var wmts = document.getElementById('input-mml-wmts');
+      var wcs = document.getElementById('input-mml-wcs');
+      var layer = document.getElementById('select-mml-layer');
+      var key = document.getElementById('input-mml-apikey');
+      var mmlBadge = document.getElementById('mml-key-badge');
+      if (wmts) wmts.value = AppState.mmlWmtsUrl;
+      if (wcs) wcs.value = AppState.mmlWcsUrl;
+      if (layer) layer.value = AppState.mmlLayer;
+      if (key) key.value = AppState.mmlApiKey;
+      if (mmlBadge) mmlBadge.textContent = AppState.mmlStatusText;
+
+      var can = document.getElementById('select-canopy');
+      var wsrc = document.getElementById('select-weather-source');
+      var sp = document.getElementById('select-ai-species');
+      var snow = document.getElementById('slider-snow-depth');
+      var snowLbl = document.getElementById('val-snow-depth');
+      var slope = document.getElementById('select-dem-slope');
+      if (can) can.value = AppState.canopyType;
+      if (wsrc) wsrc.value = AppState.weatherSource;
+      if (sp) sp.value = AppState.aiSpecies;
+      if (snow) snow.value = AppState.snowDepthCm;
+      if (snowLbl) snowLbl.textContent = `${AppState.snowDepthCm} cm`;
+      if (slope) slope.value = AppState.demSlopeType;
+
+      var areaSel = document.getElementById('select-preset-area');
+      var areaInp = document.getElementById('input-oma-riista');
+      if (areaSel) areaSel.value = AppState.areaPresetId || '';
+      if (areaInp) areaInp.value = AppState.areaCodeInput || '';
+
+      var hDog = document.getElementById('input-hirv-dog');
+      var hTer = document.getElementById('input-hirv-terrain');
+      if (hDog) hDog.value = AppState.hirv.dogName || '';
+      if (hTer) hTer.value = AppState.hirv.terrain || '';
+
+      syncWindInputsToState();
+    }
+
+    function startSubtleBreathAnimation() {
+      if (Runtime.animFrameId) cancelAnimationFrame(Runtime.animFrameId);
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
+      var lastDraw = 0;
+      function tick(ts) {
+        if (ts - lastDraw > 180) {
+          Runtime.animPhase += 0.04;
+          drawMap();
+          lastDraw = ts;
+        }
+        Runtime.animFrameId = requestAnimationFrame(tick);
+      }
+      Runtime.animFrameId = requestAnimationFrame(tick);
+    }
+
+    async function initApp() {
+      addDiag('info', 'Alustetaan EräTutka-kenttäjärjestelmä…');
+      await restoreAppState();
+      applyTheme(AppState.theme);
+      populateInputsFromState();
+      updateSolarModel();
+      renderCollars();
+      renderHirvCard();
+      renderHudAll();
+      initMapGestures();
+      drawMap();
+      startLiveGpsEngine();
+      startSubtleBreathAnimation();
+
+      window.addEventListener('resize', function() {
+        drawMap();
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+      addDiag('ok', 'EräTutka valmis.');
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

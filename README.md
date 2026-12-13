@@ -1,0 +1,3 @@
+# EräTutka
+
+Koirametsästyksen kenttäjärjestelmä.
